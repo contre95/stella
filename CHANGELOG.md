@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.1](https://github.com/contre95/stella/compare/v0.2.0...v0.2.1) (2026-12-24)
+
+
+### 🐛 Bug Fixes
+
+* per-group card skill, retrievable over MCP ([7c7f78b](https://github.com/contre95/stella/commit/7c7f78bfa0c1a8aba0dcf1fb2b1af8708b2789a5))
+* resolve merge conflict in compiled css ([7666e48](https://github.com/contre95/stella/commit/7666e48644c3f1330e6db49607d90a60ddd23616))
+* **stella:** add skill or instructions per deck group ([7011769](https://github.com/contre95/stella/commit/7011769f8339edb788322169c412fac24e4ccf67))
+* **stella:** add skill or instructions per deck group ([41d01a8](https://github.com/contre95/stella/commit/41d01a826dbcd8496c4849e332aff553a176119e))
+
 ## [0.2.0](https://github.com/contre95/stella/compare/v0.1.0...v0.2.0) (2026-12-24)
 
 
