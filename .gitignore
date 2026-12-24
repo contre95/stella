@@ -9,8 +9,9 @@ CLAUDE.md
 # Build artifacts
 /stella
 /tmp/
+/public/css/app.css
 
-# Tailwind CLI (standalone binary — see CONTRIBUTING.md)
+# Tailwind CLI (standalone binary — see README.md)
 /tailwindcss
 
 # devenv
