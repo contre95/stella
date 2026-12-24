@@ -12,7 +12,7 @@ SD card, and syncs with a Stella server over WiFi.
 
 ## Connecting a device
 
-1. Create a token in `/settings/tokens`.
+1. Create a token with the `cards:read` and `cards:write` scopes in `/settings/tokens`.
 2. Give the device your Stella URL and that token (see the stella-x4 README for how).
 
 The device then syncs in explicit sessions. Each session uploads the reviews done on the
@@ -28,4 +28,4 @@ both directions (the most recent change wins).
 - Cards reach the device as plain text: the [card formatting](cards.md#content-format) is
   stripped, furigana becomes `base（reading）`.
 
-The sync API lives under `/api/x4` and only accepts bearer tokens.
+The sync API lives under `/api/x4` and only accepts bearer tokens with those scopes.

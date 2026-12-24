@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/contre95/stella/src/features/auth"
 	"github.com/contre95/stella/src/srs"
 	"github.com/google/uuid"
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
@@ -73,19 +74,20 @@ type mcpServer struct {
 }
 
 // NewMCPServer builds an MCP server exposing the card tools, backed by the
-// given cards service and operating as userID.
-func NewMCPServer(name, version string, cardsService *Service, userID string) *mcpsdk.Server {
+// given cards service and operating as userID. Only the tools covered by scopes
+// are registered, so the others can be neither listed nor called.
+func NewMCPServer(name, version string, cardsService *Service, userID string, scopes auth.Scopes) *mcpsdk.Server {
 	s := &mcpServer{cards: cardsService, userID: userID}
 	srv := mcpsdk.NewServer(&mcpsdk.Implementation{Name: name, Version: version}, nil)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeCardsWrite, &mcpsdk.Tool{
 		Name: "create_card",
 		Description: "Create a flashcard (a \"fact\") in Stella. A forward card " +
 			"(front -> back) is always made; set reverse to also make a back -> front " +
 			"card. Omit grade to add it as a new, unseen card for the normal review queue.",
 	}, s.createCard)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeCardsWrite, &mcpsdk.Tool{
 		Name: "edit_card",
 		Description: "Edit an existing fact by fact ID: change its front/back text, " +
 			"replace or remove its images and audio, and add or remove the reverse card. " +
@@ -94,7 +96,7 @@ func NewMCPServer(name, version string, cardsService *Service, userID string) *m
 			"touched. Use list_recent_cards to find the factId and see current content.",
 	}, s.editCard)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeCardsWrite, &mcpsdk.Tool{
 		Name: "move_card",
 		Description: "Move a fact (and its sister cards) to a different deck by fact ID. " +
 			"Only the deck association changes — grade, easiness, repetitions, lapses and " +
@@ -102,95 +104,95 @@ func NewMCPServer(name, version string, cardsService *Service, userID string) *m
 			"Use list_recent_cards to find the factId and list_decks to find the deckId.",
 	}, s.moveCard)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeCardsRead, &mcpsdk.Tool{
 		Name: "list_recent_cards",
 		Description: "List the most recently created facts, newest first, with the " +
 			"scheduling status of each of their sister cards and any attached media filenames.",
 	}, s.listRecentCards)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeDecksWrite, &mcpsdk.Tool{
 		Name:        "create_deck",
 		Description: "Create a new named deck. Returns the deck id to use when creating cards.",
 	}, s.createDeck)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeDecksRead, &mcpsdk.Tool{
 		Name:        "list_decks",
 		Description: "List all decks ordered by name.",
 	}, s.listDecks)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeCardsDelete, &mcpsdk.Tool{
 		Name:        "delete_card",
 		Description: "Delete a fact (and all its sister cards) by fact ID. Use list_recent_cards to find the factId.",
 	}, s.deleteCard)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeDecksDelete, &mcpsdk.Tool{
 		Name:        "delete_deck",
 		Description: "Delete a deck and all its facts (which cascade to their cards) by deck ID. Use list_decks to find the deckId.",
 	}, s.deleteDeck)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeDecksWrite, &mcpsdk.Tool{
 		Name:        "create_group",
 		Description: "Create a new group that decks can be filed under. Returns the groupId to use when creating or moving decks.",
 	}, s.createGroup)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeDecksRead, &mcpsdk.Tool{
 		Name:        "list_groups",
 		Description: "List all groups with their member decks. Also returns ungrouped decks separately.",
 	}, s.listGroups)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeDecksWrite, &mcpsdk.Tool{
 		Name:        "rename_group",
 		Description: "Rename a group by ID. Use list_groups to find the groupId.",
 	}, s.renameGroup)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeDecksDelete, &mcpsdk.Tool{
 		Name:        "delete_group",
 		Description: "Delete a group by ID. Its member decks become ungrouped (they and their cards are not deleted). Use list_groups to find the groupId.",
 	}, s.deleteGroup)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeDecksWrite, &mcpsdk.Tool{
 		Name:        "set_deck_group",
 		Description: "Assign a deck to a group, or remove it from its current group by passing an empty groupId. Use list_decks and list_groups to find the IDs.",
 	}, s.setDeckGroup)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeDecksWrite, &mcpsdk.Tool{
 		Name: "create_tag",
 		Description: "Create a tag that decks can be labelled with. Tag names are unique; " +
 			"if the tag already exists, its existing id is returned. Unlike groups (one per deck), " +
 			"a deck can carry any number of tags.",
 	}, s.createTag)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeDecksRead, &mcpsdk.Tool{
 		Name:        "list_tags",
 		Description: "List all tags with the decks carrying each of them.",
 	}, s.listTags)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeDecksWrite, &mcpsdk.Tool{
 		Name:        "rename_tag",
 		Description: "Rename a tag by ID. Use list_tags to find the tagId.",
 	}, s.renameTag)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeDecksDelete, &mcpsdk.Tool{
 		Name:        "delete_tag",
 		Description: "Delete a tag by ID. Decks carrying it just lose the label (they and their cards are not deleted). Use list_tags to find the tagId.",
 	}, s.deleteTag)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeDecksWrite, &mcpsdk.Tool{
 		Name:        "tag_deck",
 		Description: "Label a deck with a tag, given by name. The tag is created if it doesn't exist yet; tagging a deck twice is a no-op.",
 	}, s.tagDeck)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeDecksWrite, &mcpsdk.Tool{
 		Name:        "untag_deck",
 		Description: "Remove a tag, given by name, from a deck. The tag itself is kept. Use list_decks or list_tags to see current tags.",
 	}, s.untagDeck)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeDecksWrite, &mcpsdk.Tool{
 		Name:        "rename_deck",
 		Description: "Rename a deck by ID. Use list_decks to find the deckId.",
 	}, s.renameDeck)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeCardsWrite, &mcpsdk.Tool{
 		Name: "set_deck_reverse",
 		Description: "Add or remove the reverse (back -> front) card for every fact in a deck in one call. " +
 			"Pass enabled: true to add reverse cards to all facts that don't have one yet, or " +
@@ -198,7 +200,7 @@ func NewMCPServer(name, version string, cardsService *Service, userID string) *m
 			"Facts with no back text are skipped. Returns the number of facts actually changed.",
 	}, s.setDeckReverse)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeCardsRead, &mcpsdk.Tool{
 		Name: "get_card_image",
 		Description: "Download the image(s) attached to a fact by fact ID, returned as inline " +
 			"image content the caller can save or view directly. Pass side \"front\" or \"back\" " +
@@ -206,7 +208,7 @@ func NewMCPServer(name, version string, cardsService *Service, userID string) *m
 			"Use list_recent_cards to find the factId and see which sides have images.",
 	}, s.getCardImage)
 
-	mcpsdk.AddTool(srv, &mcpsdk.Tool{
+	addTool(srv, scopes, auth.ScopeCardsWrite, &mcpsdk.Tool{
 		Name: "create_cards",
 		Description: "Create multiple flashcards in one call. All cards are filed under the " +
 			"same deck. Each item follows the same rules as create_card: a forward card is " +
@@ -215,6 +217,13 @@ func NewMCPServer(name, version string, cardsService *Service, userID string) *m
 	}, s.createCards)
 
 	return srv
+}
+
+// addTool registers tool only when granted includes the scope it requires.
+func addTool[In, Out any](srv *mcpsdk.Server, granted auth.Scopes, required auth.Scope, tool *mcpsdk.Tool, handler mcpsdk.ToolHandlerFor[In, Out]) {
+	if granted.Has(required) {
+		mcpsdk.AddTool(srv, tool, handler)
+	}
 }
 
 // CreateCardInput is the argument schema for create_card.

@@ -16,8 +16,7 @@ func defaultConfig() Config {
 			Enabled: false,
 		},
 		MCP: MCP{
-			Enabled:          false,
-			RefreshTokenDays: 30,
+			Enabled: false,
 		},
 		Logger: Logger{
 			Level: "info",
