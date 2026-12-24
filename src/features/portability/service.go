@@ -156,7 +156,7 @@ func (s *Service) ExportGroup(ctx context.Context, userID, groupID string) (*Gro
 	if err != nil {
 		return nil, err
 	}
-	exp := &GroupExport{Name: group.Name}
+	exp := &GroupExport{Name: group.Name, Skill: group.Skill}
 	for _, d := range decks {
 		if d.GroupID != groupID {
 			continue
@@ -326,7 +326,15 @@ func (s *Service) ImportGroup(ctx context.Context, userID string, exp *GroupExpo
 	var group *srs.Group
 	var err error
 	if groupID == "" {
+		// Checked first so a bad skill doesn't leave a half-imported group.
+		if _, err := cards.NormalizeSkill(exp.Skill); err != nil {
+			return nil, 0, err
+		}
 		group, err = s.cards.AddGroup(ctx, userID, exp.Name)
+		if err != nil {
+			return nil, 0, err
+		}
+		group, err = s.cards.SetGroupSkill(ctx, userID, group.ID, exp.Skill)
 		if err != nil {
 			return nil, 0, err
 		}

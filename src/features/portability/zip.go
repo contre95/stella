@@ -79,14 +79,15 @@ func writeDeckZip(w io.Writer, exp *DeckExport) error {
 
 // writeGroupZip encodes a GroupExport as a zip archive. The layout is:
 //
-//	group.json          – {"name": "…"}
+//	group.json          – {"name": "…", "skill": "…"}
 //	decks/0/deck.json   – DeckExport manifest for the first deck
 //	decks/0/media/*     – media files for the first deck
 //	decks/1/deck.json   – second deck, etc.
 func writeGroupZip(w io.Writer, exp *GroupExport) error {
 	zw := zip.NewWriter(w)
 	type groupMeta struct {
-		Name string `json:"name"`
+		Name  string `json:"name"`
+		Skill string `json:"skill,omitempty"`
 	}
 	gf, err := zw.Create(groupManifestName)
 	if err != nil {
@@ -94,7 +95,7 @@ func writeGroupZip(w io.Writer, exp *GroupExport) error {
 	}
 	enc := json.NewEncoder(gf)
 	enc.SetIndent("", "  ")
-	if err := enc.Encode(groupMeta{Name: exp.Name}); err != nil {
+	if err := enc.Encode(groupMeta{Name: exp.Name, Skill: exp.Skill}); err != nil {
 		return err
 	}
 	for i := range exp.Decks {
@@ -211,7 +212,8 @@ func readGroupZip(r io.ReaderAt, size int64) (*GroupExport, error) {
 		return nil, fmt.Errorf("invalid zip: %w", err)
 	}
 	type groupMeta struct {
-		Name string `json:"name"`
+		Name  string `json:"name"`
+		Skill string `json:"skill,omitempty"`
 	}
 	var meta *groupMeta
 	manifests := map[string]*DeckExport{}
@@ -270,7 +272,7 @@ func readGroupZip(r io.ReaderAt, size int64) (*GroupExport, error) {
 	if meta == nil {
 		return nil, fmt.Errorf("%s not found in zip", groupManifestName)
 	}
-	exp := &GroupExport{Name: meta.Name, Decks: make([]DeckExport, len(manifests))}
+	exp := &GroupExport{Name: meta.Name, Skill: meta.Skill, Decks: make([]DeckExport, len(manifests))}
 	for idx, de := range manifests {
 		media := mediaBytes[idx]
 		de.ImageData = media[de.Image]

@@ -41,8 +41,8 @@ offered only the tools its token covers.
 | `cards:read` | `list_recent_cards`, `get_card_image` |
 | `cards:write` | `create_card`, `create_cards`, `edit_card`, `move_card`, `set_deck_reverse` |
 | `cards:delete` | `delete_card` |
-| `decks:read` | `list_decks`, `list_groups`, `list_tags` |
-| `decks:write` | `create_deck`, `rename_deck`, `set_deck_group`, `create_group`, `rename_group`, `create_tag`, `rename_tag`, `tag_deck`, `untag_deck` |
+| `decks:read` | `list_decks`, `list_groups`, `list_tags`, `get_group_skill` |
+| `decks:write` | `create_deck`, `rename_deck`, `set_deck_group`, `create_group`, `rename_group`, `set_group_skill`, `create_tag`, `rename_tag`, `tag_deck`, `untag_deck` |
 | `decks:delete` | `delete_deck`, `delete_group`, `delete_tag` |
 
 The [device sync](device-sync.md) API uses the same tokens: `cards:read` to download and
@@ -53,17 +53,16 @@ The [device sync](device-sync.md) API uses the same tokens: `cards:read` to down
 Media fields on `create_card` and `edit_card` take http(s) URLs only; Stella downloads the
 files into its own media store.
 
+## Group skills
+
+Each group can carry its own skill: Markdown instructions on how cards in its decks should be
+written. Edit it under **Card skill** on the group page, or with `set_group_skill`. Agents read
+it with `get_group_skill`, passing the deck they are about to write to, and the card tools tell
+them to do so. It is included in group export and import.
+
 ## Agent skill
 
-The repo ships agent skills under
-[`skills/`](https://github.com/contre95/stella/tree/main/skills):
-
-- [`stella-cards`](https://github.com/contre95/stella/blob/main/skills/stella-cards/SKILL.md) —
-  the main skill: the [card format](cards.md) and every tool in detail, so an agent can write
-  well-formatted cards without trial and error.
-- [`stella-japanese-decks`](https://github.com/contre95/stella/blob/main/skills/stella-japanese-decks/SKILL.md) —
-  conventions for Japanese decks (colour code, furigana, `{tts:ja}`, card archetypes).
-- [`stella-vocabulary-decks`](https://github.com/contre95/stella/blob/main/skills/stella-vocabulary-decks/SKILL.md) —
-  conventions for Spanish vocabulary decks.
-
-Install them into your agent (for Claude Code, copy the folders into `~/.claude/skills/`).
+The repo ships [`stella-cards`](https://github.com/contre95/stella/blob/main/skills/stella-cards/SKILL.md):
+the [card format](cards.md) and every tool in detail, so an agent can write well-formatted
+cards without trial and error. Install it into your agent (for Claude Code, copy the folder
+into `~/.claude/skills/`). Conventions for particular decks belong in [group skills](#group-skills).

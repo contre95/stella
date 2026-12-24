@@ -694,6 +694,23 @@ func (h *Handler) UpdateGroup(c *fiber.Ctx) error {
 	return h.DeckList(c)
 }
 
+// SetGroupSkill saves a group's skill from the group page and re-renders it.
+func (h *Handler) SetGroupSkill(c *fiber.Ctx) error {
+	raw := c.FormValue("skill")
+	if _, err := NormalizeSkill(raw); err != nil {
+		errs := respond.FieldErrors{"skill": err.Error()}
+		data, dataErr := h.groupPageData(c, fiber.Map{"SkillErrors": errs, "SkillValue": raw})
+		if dataErr != nil {
+			return dataErr
+		}
+		return respond.FormInvalid(c, "sections/group_page", data, errs)
+	}
+	if _, err := h.service.SetGroupSkill(c.Context(), auth.UserID(c), c.Params("id"), raw); err != nil {
+		return respond.NotFound(err, "Group not found")
+	}
+	return h.RenderGroupPage(c)
+}
+
 // ToggleDeckStudy flips a deck's study-enabled flag and returns the refreshed
 // deck list, or the deck/group page when called from there.
 func (h *Handler) ToggleDeckStudy(c *fiber.Ctx) error {
@@ -972,6 +989,8 @@ func (h *Handler) groupPageData(c *fiber.Ctx, override fiber.Map) (fiber.Map, er
 		"Decks":        decks,
 		"RenameErrors": respond.FieldErrors(nil),
 		"RenameValue":  group.Name,
+		"SkillErrors":  respond.FieldErrors(nil),
+		"SkillValue":   group.Skill,
 	}
 	maps.Copy(data, override)
 	return data, nil
