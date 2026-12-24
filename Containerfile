@@ -10,10 +10,9 @@ COPY . .
 RUN CGO_ENABLED=1 GOOS=linux go build -o stella       ./src/main.go
 
 # ---- css ----
-# Compiles public/css/app.css fresh from public/css/input.css + the views
-# actually being shipped, via the Tailwind standalone CLI (no Node/npm).
-# A compiled copy is also committed to git so `go run` works without this
-# stage, but this is the source of truth for what ships in the image.
+# Compiles public/css/app.css from styles/input.css + the views actually being
+# shipped, via the Tailwind standalone CLI (no Node/npm). The file is not
+# committed to git, so this stage is what puts it in the image.
 FROM alpine:3.20 AS css-builder
 
 ARG TARGETARCH=amd64
