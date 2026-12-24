@@ -7,7 +7,7 @@
   hx-target="this"
   hx-swap="outerHTML"
   hx-encoding="multipart/form-data"
-  class="glass flex flex-1 flex-col gap-3 rounded-2xl p-4"
+  class="surface flex flex-1 flex-col gap-3 rounded-xl p-4"
 >
   <div class="flex flex-col gap-3 sm:flex-row">
     <div class="min-w-0 sm:flex-1">
@@ -17,19 +17,19 @@
         maxlength="32"
         placeholder="Deck name (max 32 chars)"
         value="{{.Values.Name}}"
-        class="{{errClass .Errors "name" "glass-input w-full min-w-0 rounded-xl px-3 py-2 text-sm"}}"
+        class="{{errClass .Errors "name" "input w-full min-w-0 rounded-xl px-3 py-2 text-sm"}}"
       />
-      {{if index .Errors "name"}}<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{index .Errors "name"}}</p>{{end}}
+      {{if index .Errors "name"}}<p class="field-error">{{index .Errors "name"}}</p>{{end}}
     </div>
     <input
       name="description"
       placeholder="Optional description"
       value="{{.Values.Description}}"
-      class="glass-input min-w-0 rounded-xl px-3 py-2 text-sm sm:flex-1"
+      class="input min-w-0 rounded-xl px-3 py-2 text-sm sm:flex-1"
     />
     <select
       name="group_id"
-      class="glass-input rounded-xl px-3 py-2 text-sm sm:shrink-0"
+      class="input rounded-xl px-3 py-2 text-sm sm:shrink-0"
     >
       <option value="" {{if eq .Values.GroupID ""}}selected{{end}}>No group</option>
       {{range .Groups}}
@@ -45,12 +45,12 @@
     </button>
   </div>
   <label class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-    <span class="shrink-0 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Cover <span class="font-normal normal-case">(optional)</span></span>
+    <span class="shrink-0 label">Cover <span class="font-normal normal-case">(optional)</span></span>
     <input
       type="file"
       name="image"
       accept=".jpg,.jpeg,.png,.gif,.webp"
-      class="{{errClass .Errors "image" "glass-input min-w-0 rounded-xl px-3 py-1.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-pink-500/15 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-pink-700 hover:file:bg-pink-500/25 dark:file:text-pink-300 sm:flex-1"}}"
+      class="{{errClass .Errors "image" "input min-w-0 rounded-xl px-3 py-1.5 text-sm  sm:flex-1"}}"
     />
   </label>
   {{if index .Errors "image"}}<p class="text-xs text-red-600 dark:text-red-400">{{index .Errors "image"}}</p>{{end}}

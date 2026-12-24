@@ -8,6 +8,10 @@ module.exports = {
         sans: ["Inter", "Noto Sans JP", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
       },
       colors: {
+        gray: {
+          50: "#fafafa", 100: "#f4f3f6", 200: "#e6e4ea", 300: "#d3d0da", 400: "#8b8894",
+          500: "#6b6875", 600: "#514e59", 700: "#3b3b45", 800: "#25242b", 900: "#17151c", 950: "#0e0e11",
+        },
         pink: {
           50:  "#fdf2f8",
           100: "#fce7f3",
