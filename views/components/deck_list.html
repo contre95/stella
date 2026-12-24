@@ -147,6 +147,16 @@
       >
         {{template "icon-brain" (dict "Class" "h-4 w-4" "On" $deck.StudyEnabled)}}
       </button>
+      <button
+        hx-post="/decks/{{$deck.ID}}/toggle-sync{{if $groupPage}}?source=group_page&amp;group={{$group.ID}}{{end}}"
+        hx-target="#deck-list"
+        hx-swap="innerHTML"
+        title="{{if $deck.SyncEnabled}}Stop syncing to devices{{else}}Sync to devices{{end}}"
+        aria-pressed="{{$deck.SyncEnabled}}"
+        class="icon-btn {{if $deck.SyncEnabled}}sync-on{{else}}opacity-40{{end}}"
+      >
+        {{template "icon-sync" (dict "Class" "h-4 w-4")}}
+      </button>
       <a href="/decks/{{$deck.ID}}/export" class="icon-btn" title="Export deck">
         {{template "icon-export" (dict "Class" "h-4 w-4")}}
       </a>

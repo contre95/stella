@@ -110,6 +110,9 @@ body {
   .dark .chip-active { color: #f9a8d4; }
   .empty { @apply rounded-xl p-10 text-center text-sm; border: 1px dashed var(--line-strong); color: var(--muted); }
   .divider { background: var(--line); }
+  .sync-on, .sync-on:hover { color: #059669; }
+  .dark .sync-on { color: #34d399; }
+  .eink .sync-on { color: #000; }
   .row-link { @apply transition-colors; }
   .row-link:hover { background: var(--surface-2); }
   .text-accent { color: var(--accent); }
