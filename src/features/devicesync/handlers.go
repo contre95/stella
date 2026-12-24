@@ -14,7 +14,7 @@ import (
 )
 
 // Handler exposes the sync protocol under /api/x4. Every route requires a
-// API token with the sync scope — even in single-user mode, where the token doubles as the
+// scoped API token — even in single-user mode, where the token doubles as the
 // only thing keeping a LAN-open write API from being anonymous. Tokens are
 // minted at /settings/tokens and placed in the device's sync.json.
 type Handler struct {
@@ -43,8 +43,13 @@ func (h *Handler) bearerAuth(c *fiber.Ctx) error {
 	if err != nil {
 		return fiber.NewError(fiber.StatusUnauthorized, "invalid token")
 	}
-	if !scopes.Has(auth.ScopeSync) {
-		return fiber.NewError(fiber.StatusForbidden, "token lacks the sync scope")
+	// Downloading decks reads cards; uploading state and reviews writes them.
+	required := auth.ScopeCardsWrite
+	if c.Method() == fiber.MethodGet || c.Method() == fiber.MethodHead {
+		required = auth.ScopeCardsRead
+	}
+	if !scopes.Has(required) {
+		return fiber.NewError(fiber.StatusForbidden, "token lacks the "+string(required)+" scope")
 	}
 	c.Locals(localsSyncUserID, user.ID)
 	return c.Next()

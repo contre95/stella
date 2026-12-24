@@ -78,10 +78,10 @@ func TestAPITokenLifecycle(t *testing.T) {
 func TestCreateAPITokenRejectsBadRequests(t *testing.T) {
 	svc := newService(t)
 	for name, req := range map[string]auth.TokenRequest{
-		"no name":       {Scopes: []string{"sync"}},
+		"no name":       {Scopes: []string{"cards:read"}},
 		"no scopes":     {Name: "x"},
-		"unknown scope": {Name: "x", Scopes: []string{"sync", "admin"}},
-		"past expiry":   {Name: "x", Scopes: []string{"sync"}, Expires: time.Now().Add(-time.Hour)},
+		"unknown scope": {Name: "x", Scopes: []string{"cards:read", "admin"}},
+		"past expiry":   {Name: "x", Scopes: []string{"cards:read"}, Expires: time.Now().Add(-time.Hour)},
 	} {
 		var errs auth.TokenErrors
 		if _, err := svc.CreateAPIToken(context.Background(), auth.LocalUserID, req); !errors.As(err, &errs) {

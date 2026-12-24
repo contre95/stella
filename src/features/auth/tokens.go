@@ -21,7 +21,6 @@ const (
 	ScopeDecksRead   Scope = "decks:read"
 	ScopeDecksWrite  Scope = "decks:write"
 	ScopeDecksDelete Scope = "decks:delete"
-	ScopeSync        Scope = "sync"
 )
 
 // ScopeInfo describes a scope to the person creating a token.
@@ -38,7 +37,6 @@ var scopeCatalog = []ScopeInfo{
 	{ScopeDecksRead, "Read decks, groups and tags"},
 	{ScopeDecksWrite, "Create, rename and organise decks, groups and tags"},
 	{ScopeDecksDelete, "Delete decks (with their cards), groups and tags"},
-	{ScopeSync, "Sync a stella-x4 device: download decks and upload reviews"},
 }
 
 // ScopeCatalog returns every scope a token can be granted.
