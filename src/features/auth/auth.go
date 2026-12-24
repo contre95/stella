@@ -1,19 +1,7 @@
-// Package auth owns users, login sessions, the OIDC login flow, and (in
-// multi-user mode) Stella acting as its own OAuth Authorization Server for
-// MCP clients — see oauth_server.go and oauth_handlers.go. When auth.enabled
-// is false (single-user mode) it collapses to a middleware that pins every
-// request to the built-in local user and registers no routes.
-//
-// Scope is not currently an access-control boundary: every credential this
-// package can issue — a static API token, or an OAuth access token from any
-// approved client — grants the same full read/write/delete access to the
-// owning user's data. OAuth requests still carry a "scope" value end to end
-// (consent screen, AuthCode, OAuthToken) and it's shown to the user and
-// echoed back to the client, but nothing checks it against what a tool call
-// is allowed to do. A scope of "read-only" would look identical, in terms of
-// actual access, to no scope at all. Narrowing this would mean threading a
-// granted-scope check into every MCP tool handler (see cards.NewMCPServer) —
-// out of scope for now, but the plumbing is already there to build on.
+// Package auth owns users, login sessions, the OIDC login flow, and the
+// scoped API tokens that MCP clients and sync devices authenticate with. When
+// auth.enabled is false (single-user mode) there is no login: the web UI is
+// pinned to the built-in local user. API tokens are required in both modes.
 package auth
 
 import (
@@ -24,7 +12,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"net/http"
 	"net/url"
 	"strings"
 	"time"
@@ -42,75 +29,8 @@ const LocalUserID = "local"
 // session tokens.
 var ErrNoSession = errors.New("no session")
 
-// ErrInvalidAPIToken is returned by Store.UserByAPIToken when the token is
-// unknown.
+// ErrInvalidAPIToken is returned when an API token is unknown or expired.
 var ErrInvalidAPIToken = errors.New("invalid api token")
-
-// ErrInvalidOAuthToken is returned by Store.UserByOAuthAccessToken when the
-// access token is unknown, revoked, or expired.
-var ErrInvalidOAuthToken = errors.New("invalid oauth token")
-
-// ErrOAuthClientNotFound is returned by Store.OAuthClientByID for an unknown
-// client_id.
-var ErrOAuthClientNotFound = errors.New("oauth client not found")
-
-// ErrInvalidGrant is returned by Store.ConsumeAuthCode and
-// Store.OAuthTokenByRefreshHash for an unknown, expired, or already-used
-// code/token — mirrors the OAuth "invalid_grant" error code.
-var ErrInvalidGrant = errors.New("invalid grant")
-
-// APIToken grants bearer-token access to the MCP endpoint for its owner.
-type APIToken struct {
-	Hash    string // SHA-256 hex of the raw token (never store raw)
-	UserID  string
-	Name    string
-	Created int64 // POSIX seconds
-}
-
-// OAuthClient is an MCP client dynamically registered via RFC 7591. Stella
-// only supports public clients (PKCE, no client secret), so there is no
-// secret to store.
-type OAuthClient struct {
-	ID           string
-	Name         string
-	RedirectURIs []string
-	Created      int64 // POSIX seconds
-}
-
-// AuthCode is a single-use OAuth authorization code, bound to the client,
-// user, redirect URI, and PKCE challenge it was issued for.
-type AuthCode struct {
-	ClientID      string
-	UserID        string
-	RedirectURI   string
-	CodeChallenge string // PKCE S256 challenge; "plain" is not supported
-	Scope         string // carried through end to end, not enforced — see the package doc comment
-	Expires       int64  // POSIX seconds
-}
-
-// OAuthToken is an access/refresh token pair issued to an OAuth client on
-// behalf of a user. RefreshHash is empty for a token with no refresh token.
-// Scope is stored and echoed back to the client but not currently enforced —
-// every grant (OAuth or a static API token) has the same full access; see the
-// package doc comment.
-type OAuthToken struct {
-	AccessHash     string
-	RefreshHash    string
-	ClientID       string
-	UserID         string
-	Scope          string
-	AccessExpires  int64 // POSIX seconds
-	RefreshExpires int64 // POSIX seconds; the whole grant dies here, not just the access token
-	Created        int64 // POSIX seconds
-}
-
-// AuthorizedClient is an OAuth client a user has granted access to, for the
-// "connected apps" list in account settings.
-type AuthorizedClient struct {
-	ClientID string
-	Name     string
-	Created  int64 // POSIX seconds of the most recent authorization
-}
 
 // User is an account that owns decks, groups, facts, cards, and reviews.
 type User struct {
@@ -145,45 +65,18 @@ type Store interface {
 	UserBySession(ctx context.Context, tokenHash string, now int64) (*User, error)
 	DeleteSession(ctx context.Context, tokenHash string) error
 	DeleteExpiredSessions(ctx context.Context, now int64) error
-	AddAPIToken(ctx context.Context, tokenHash, userID, name string, created int64) error
-	// UserByAPIToken resolves a token hash to its owner; ErrInvalidAPIToken
-	// when the token is unknown.
-	UserByAPIToken(ctx context.Context, tokenHash string) (*User, error)
+	AddAPIToken(ctx context.Context, t *APIToken) error
+	// UseAPIToken resolves an unexpired token hash to its owner and record,
+	// stamping the token's last use with now; ErrInvalidAPIToken when the
+	// token is unknown or expired.
+	UseAPIToken(ctx context.Context, tokenHash string, now int64) (*User, *APIToken, error)
+	// UpdateAPIToken changes the scopes and expiry of the token t.ID, only if
+	// it belongs to t.UserID; ErrInvalidAPIToken otherwise.
+	UpdateAPIToken(ctx context.Context, t *APIToken) error
 	// DeleteAPIToken deletes the token only if it belongs to userID, so one
-	// user can never revoke another's token even if they learn its hash.
-	DeleteAPIToken(ctx context.Context, tokenHash, userID string) error
+	// user can never revoke another's token.
+	DeleteAPIToken(ctx context.Context, id, userID string) error
 	ListAPITokens(ctx context.Context, userID string) ([]*APIToken, error)
-
-	// AddOAuthClient persists a dynamically registered OAuth client.
-	AddOAuthClient(ctx context.Context, c *OAuthClient) error
-	// OAuthClientByID returns the registered client, or ErrOAuthClientNotFound.
-	OAuthClientByID(ctx context.Context, clientID string) (*OAuthClient, error)
-
-	AddAuthCode(ctx context.Context, codeHash string, c *AuthCode) error
-	// ConsumeAuthCode fetches and deletes an authorization code by hash in one
-	// step, so a code can never be redeemed twice; ErrInvalidGrant if unknown
-	// or expired.
-	ConsumeAuthCode(ctx context.Context, codeHash string, now int64) (*AuthCode, error)
-
-	AddOAuthToken(ctx context.Context, t *OAuthToken) error
-	// UserByOAuthAccessToken resolves an unexpired access token hash to its
-	// owner; ErrInvalidOAuthToken when unknown or expired.
-	UserByOAuthAccessToken(ctx context.Context, accessHash string, now int64) (*User, error)
-	// OAuthTokenByRefreshHash returns the token record for an unexpired
-	// refresh token hash; ErrInvalidGrant when unknown or expired — the
-	// client must then send the user through /oauth/authorize again.
-	OAuthTokenByRefreshHash(ctx context.Context, refreshHash string, now int64) (*OAuthToken, error)
-	// RotateOAuthAccessToken replaces the access token bound to a refresh
-	// token with a newly issued one, keeping the same refresh token.
-	RotateOAuthAccessToken(ctx context.Context, refreshHash, newAccessHash string, newExpires int64) error
-	// ListOAuthClientsForUser returns the clients userID has authorized, most
-	// recently authorized first.
-	ListOAuthClientsForUser(ctx context.Context, userID string) ([]*AuthorizedClient, error)
-	// RevokeOAuthClientForUser deletes every token userID holds for clientID,
-	// scoped to userID so one user can never revoke another's grant.
-	RevokeOAuthClientForUser(ctx context.Context, clientID, userID string) error
-	DeleteExpiredOAuthCodes(ctx context.Context, now int64) error
-	DeleteExpiredOAuthTokens(ctx context.Context, now int64) error
 }
 
 // Service drives authentication: the OIDC login flow, session cookies, and
@@ -266,9 +159,8 @@ func (s *Service) secureCookies(publicURL string) bool {
 }
 
 // effectivePublicURL returns the configured Auth.PublicURLs entry whose host
-// matches host (as sent in the request's Host header), so the login flow and
-// the OAuth AS surface for MCP clients both mirror whichever domain the
-// instance was actually reached at. Falls back to the first configured entry
+// matches host (as sent in the request's Host header), so the login flow
+// mirrors whichever domain the instance was actually reached at. Falls back to the first configured entry
 // for a Host that matches none of them — e.g. a request via a raw IP.
 func (s *Service) effectivePublicURL(host string) string {
 	for _, u := range s.publicURLs {
@@ -291,94 +183,9 @@ func randomToken() string {
 	return base64.RawURLEncoding.EncodeToString(b)
 }
 
-// hashToken maps a session token to the digest stored in the database, so a
-// leaked database does not leak usable session tokens.
+// hashToken maps a session or API token to the digest stored in the database,
+// so a leaked database does not leak usable credentials.
 func hashToken(token string) string {
 	sum := sha256.Sum256([]byte(token))
 	return hex.EncodeToString(sum[:])
-}
-
-// GenerateAPIToken mints a new random bearer token for the user. The raw token
-// is returned once — only its SHA-256 hash is persisted.
-func (s *Service) GenerateAPIToken(ctx context.Context, userID, name string) (string, error) {
-	raw := randomToken()
-	return raw, s.store.AddAPIToken(ctx, hashToken(raw), userID, name, time.Now().Unix())
-}
-
-// ListAPITokens returns all API tokens for the user (hashes, never raw values).
-func (s *Service) ListAPITokens(ctx context.Context, userID string) ([]*APIToken, error) {
-	return s.store.ListAPITokens(ctx, userID)
-}
-
-// RevokeAPIToken deletes an API token by its hash, scoped to its owner so a
-// user can never revoke another user's token.
-func (s *Service) RevokeAPIToken(ctx context.Context, tokenHash, userID string) error {
-	return s.store.DeleteAPIToken(ctx, tokenHash, userID)
-}
-
-// userByRawAPIToken resolves a raw bearer token to its owner by hashing first.
-func (s *Service) userByRawAPIToken(ctx context.Context, raw string) (*User, error) {
-	return s.store.UserByAPIToken(ctx, hashToken(raw))
-}
-
-// UserByBearer resolves a raw bearer token to its owning user. Used by the
-// device sync API, which authenticates with API tokens in all auth modes.
-func (s *Service) UserByBearer(ctx context.Context, raw string) (*User, error) {
-	return s.userByRawAPIToken(ctx, raw)
-}
-
-// mcpUserIDKey is the context key used to propagate the authenticated user ID
-// into the net/http MCP handler.
-type mcpUserIDKey struct{}
-
-// MCPUserIDFromContext returns the user ID injected by MCPBearerMiddleware, or
-// the empty string if the middleware was not run.
-func MCPUserIDFromContext(ctx context.Context) string {
-	v, _ := ctx.Value(mcpUserIDKey{}).(string)
-	return v
-}
-
-// MCPBearerMiddleware is a net/http middleware that authenticates requests to
-// the MCP endpoint. In single-user mode the local user is assumed without a
-// token check; in multi-user mode a valid Bearer token is required — either a
-// long-lived static API token (/settings/tokens) or an OAuth access token
-// issued via the /oauth/* flow (see oauth_server.go).
-func (s *Service) MCPBearerMiddleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var userID string
-		if s.SingleUser() {
-			userID = LocalUserID
-		} else {
-			parts := strings.Fields(r.Header.Get("Authorization"))
-			if len(parts) != 2 || !strings.EqualFold(parts[0], "bearer") {
-				s.mcpUnauthorized(w, r, "missing bearer token")
-				return
-			}
-			user, err := s.userByMCPBearer(r.Context(), parts[1])
-			if err != nil {
-				s.mcpUnauthorized(w, r, "invalid or expired token")
-				return
-			}
-			userID = user.ID
-		}
-		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), mcpUserIDKey{}, userID)))
-	})
-}
-
-// userByMCPBearer resolves a raw MCP bearer token against both credential
-// stores, trying the static API tokens first.
-func (s *Service) userByMCPBearer(ctx context.Context, raw string) (*User, error) {
-	if user, err := s.userByRawAPIToken(ctx, raw); err == nil {
-		return user, nil
-	}
-	return s.store.UserByOAuthAccessToken(ctx, hashToken(raw), time.Now().Unix())
-}
-
-// mcpUnauthorized replies 401 with a WWW-Authenticate header pointing MCP
-// clients at protected resource metadata (RFC 9728 / the MCP authorization
-// spec), so a client with no token yet can discover how to obtain one.
-func (s *Service) mcpUnauthorized(w http.ResponseWriter, r *http.Request, msg string) {
-	publicURL := s.effectivePublicURL(r.Host)
-	w.Header().Set("WWW-Authenticate", fmt.Sprintf("Bearer resource_metadata=%q", publicURL+"/.well-known/oauth-protected-resource"))
-	http.Error(w, msg, http.StatusUnauthorized)
 }

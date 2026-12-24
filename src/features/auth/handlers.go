@@ -44,7 +44,6 @@ func (s *Service) RegisterRoutes(app *fiber.App) {
 	if s.cfg.Get().Auth.OIDC.CIMD {
 		app.Get(clientMetadataPath, s.clientMetadata)
 	}
-	s.registerOAuthEndpoints(app)
 }
 
 // clientMetadata serves Stella's Client ID Metadata Document so an identity
