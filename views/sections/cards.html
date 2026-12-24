@@ -1,26 +1,30 @@
 <div id="contenido">
-  <div class="mb-6">
-    <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Cards</h1>
-    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-      Add a fact; each becomes a forward card (and an optional reverse).
-    </p>
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Cards</h1>
+      <p class="page-sub">Every fact in your collection. Click a row to edit it.</p>
+    </div>
+    <details class="collapse-panel">
+      <summary class="btn-primary flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold">
+        <svg class="collapse-panel-icon h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+        New card
+      </summary>
+      <div class="mt-3">{{template "components/card_add_form" .}}</div>
+    </details>
   </div>
 
-  {{template "components/card_add_form" .}}
-
-  <div class="mt-5 mb-3">
-    <input
-      id="card-search"
-      type="search"
-      name="q"
-      placeholder="Search cards…"
-      class="glass-input w-full rounded-xl px-3 py-2 text-sm"
-      hx-get="/cards/list"
-      hx-trigger="input changed delay:300ms"
-      hx-target="#card-list"
-      hx-swap="innerHTML"
-    />
-  </div>
+  <input
+    id="card-search"
+    type="search"
+    name="q"
+    placeholder="Search cards…"
+    aria-label="Search cards"
+    class="input mb-3 w-full rounded-lg px-3 py-2.5 text-sm"
+    hx-get="/cards/list"
+    hx-trigger="input changed delay:300ms"
+    hx-target="#card-list"
+    hx-swap="innerHTML"
+  />
 
   <div id="card-list" hx-get="/cards/list" hx-trigger="load" class="mt-2"></div>
 </div>

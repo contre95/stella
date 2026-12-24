@@ -25,29 +25,29 @@
 >
   <div class="grid gap-4 sm:grid-cols-2">
   <label class="block">
-    <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Front</span>
+    <span class="label">Front</span>
     <textarea
       name="front"
       required
       placeholder="Question / prompt — Markdown works: # Title, **bold**, - list, $x^2$ for math"
-      class="{{errClass .Errors "front" "glass-input mt-1.5 min-h-[4.5rem] max-h-56 w-full resize-none overflow-y-auto rounded-xl px-3 py-2 text-sm"}}"
+      class="{{errClass .Errors "front" "input mt-1.5 min-h-[4.5rem] max-h-56 w-full resize-none overflow-y-auto rounded-xl px-3 py-2 text-sm"}}"
       _="on load or input set my.style.height to 'auto' then set my.style.height to my.scrollHeight + 'px'"
     >{{.Values.Front}}</textarea>
-    {{if index .Errors "front"}}<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{index .Errors "front"}}</p>{{end}}
+    {{if index .Errors "front"}}<p class="field-error">{{index .Errors "front"}}</p>{{end}}
   </label>
 
   <label class="block">
-    <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Back</span>
+    <span class="label">Back</span>
     <textarea
       name="back"
       placeholder="Answer"
-      class="glass-input mt-1.5 min-h-[4.5rem] max-h-56 w-full resize-none overflow-y-auto rounded-xl px-3 py-2 text-sm"
+      class="input mt-1.5 min-h-[4.5rem] max-h-56 w-full resize-none overflow-y-auto rounded-xl px-3 py-2 text-sm"
       _="on load or input set my.style.height to 'auto' then set my.style.height to my.scrollHeight + 'px'"
     >{{.Values.Back}}</textarea>
   </label>
 
   <div class="block">
-    <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Front image</span>
+    <span class="label">Front image</span>
     {{if .Fact.ImageFront}}
       <div class="mt-1.5 flex items-center gap-3">
         <img src="/images/{{.Fact.ImageFront}}" alt="" class="h-12 w-12 rounded-lg object-cover ring-1 ring-black/10 dark:ring-white/10" />
@@ -71,15 +71,15 @@
         type="file"
         name="image_front"
         accept=".jpg,.jpeg,.png,.gif,.webp"
-        class="{{errClass .Errors "image_front" "glass-input mt-1.5 w-full rounded-xl px-3 py-1.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-pink-500/15 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-pink-700 hover:file:bg-pink-500/25 dark:file:text-pink-300"}}"
+        class="{{errClass .Errors "image_front" "input mt-1.5 w-full rounded-xl px-3 py-1.5 text-sm "}}"
       />
       <div class="paste-ui"></div>
     </div>
-    {{if index .Errors "image_front"}}<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{index .Errors "image_front"}}</p>{{end}}
+    {{if index .Errors "image_front"}}<p class="field-error">{{index .Errors "image_front"}}</p>{{end}}
   </div>
 
   <div class="block">
-    <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Back image</span>
+    <span class="label">Back image</span>
     {{if .Fact.ImageBack}}
       <div class="mt-1.5 flex items-center gap-3">
         <img src="/images/{{.Fact.ImageBack}}" alt="" class="h-12 w-12 rounded-lg object-cover ring-1 ring-black/10 dark:ring-white/10" />
@@ -103,15 +103,15 @@
         type="file"
         name="image_back"
         accept=".jpg,.jpeg,.png,.gif,.webp"
-        class="{{errClass .Errors "image_back" "glass-input mt-1.5 w-full rounded-xl px-3 py-1.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-pink-500/15 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-pink-700 hover:file:bg-pink-500/25 dark:file:text-pink-300"}}"
+        class="{{errClass .Errors "image_back" "input mt-1.5 w-full rounded-xl px-3 py-1.5 text-sm "}}"
       />
       <div class="paste-ui"></div>
     </div>
-    {{if index .Errors "image_back"}}<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{index .Errors "image_back"}}</p>{{end}}
+    {{if index .Errors "image_back"}}<p class="field-error">{{index .Errors "image_back"}}</p>{{end}}
   </div>
 
   <div class="block">
-    <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Front audio</span>
+    <span class="label">Front audio</span>
     {{if .Fact.AudioFront}}
       <div class="mt-1.5 flex items-center gap-3">
         <button type="button" class="audio-pill" data-audio="/audio/{{.Fact.AudioFront}}" aria-label="Play audio">
@@ -131,15 +131,15 @@
         type="file"
         name="audio_front"
         accept=".mp3,.ogg,.wav,.m4a,.webm,.aac,.flac"
-        class="{{errClass .Errors "audio_front" "glass-input mt-1.5 w-full rounded-xl px-3 py-1.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-pink-500/15 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-pink-700 hover:file:bg-pink-500/25 dark:file:text-pink-300"}}"
+        class="{{errClass .Errors "audio_front" "input mt-1.5 w-full rounded-xl px-3 py-1.5 text-sm "}}"
       />
       <div class="rec-ui"></div>
     </div>
-    {{if index .Errors "audio_front"}}<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{index .Errors "audio_front"}}</p>{{end}}
+    {{if index .Errors "audio_front"}}<p class="field-error">{{index .Errors "audio_front"}}</p>{{end}}
   </div>
 
   <div class="block">
-    <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Back audio</span>
+    <span class="label">Back audio</span>
     {{if .Fact.AudioBack}}
       <div class="mt-1.5 flex items-center gap-3">
         <button type="button" class="audio-pill" data-audio="/audio/{{.Fact.AudioBack}}" aria-label="Play audio">
@@ -159,11 +159,11 @@
         type="file"
         name="audio_back"
         accept=".mp3,.ogg,.wav,.m4a,.webm,.aac,.flac"
-        class="{{errClass .Errors "audio_back" "glass-input mt-1.5 w-full rounded-xl px-3 py-1.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-pink-500/15 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-pink-700 hover:file:bg-pink-500/25 dark:file:text-pink-300"}}"
+        class="{{errClass .Errors "audio_back" "input mt-1.5 w-full rounded-xl px-3 py-1.5 text-sm "}}"
       />
       <div class="rec-ui"></div>
     </div>
-    {{if index .Errors "audio_back"}}<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{index .Errors "audio_back"}}</p>{{end}}
+    {{if index .Errors "audio_back"}}<p class="field-error">{{index .Errors "audio_back"}}</p>{{end}}
   </div>
   </div>
 

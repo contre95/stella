@@ -2,13 +2,13 @@
 <div
   id="toast-container"
   hx-swap-oob="beforeend"
-  class="fixed bottom-4 right-4 z-50 flex flex-col gap-2"
+  class="fixed bottom-20 right-4 z-[60] flex flex-col gap-2 lg:bottom-4"
 ></div>
 <script>
-  // Global glass-themed SweetAlert2 mixin — only used for hx-confirm dialogs;
+  // Global SweetAlert2 mixin — only used for hx-confirm dialogs;
   // every other message (errors included) goes through the bottom toasts
   // below so all feedback in the app looks and behaves the same way.
-  window.swalGlass = Swal.mixin({ buttonsStyling: true });
+  window.swalStella = Swal.mixin({ buttonsStyling: true });
 
   // 422 = form validation failure with a re-rendered form fragment (and
   // possibly an OOB sibling update, e.g. a refreshed list) in the body.
@@ -42,7 +42,7 @@
     if (!container) return;
     var style = { ok: ['border-l-emerald-500', '3s'], err: ['border-l-red-500', '5s'], info: ['border-l-pink-500', '4s'] }[kind] || ['border-l-pink-500', '4s'];
     var div = document.createElement('div');
-    div.className = 'glass flex items-center gap-2 rounded-xl border-l-4 ' + style[0] + ' px-4 py-2.5 text-sm font-medium text-gray-800 shadow-xl dark:text-gray-100';
+    div.className = 'surface flex items-center gap-2 rounded-xl border-l-4 ' + style[0] + ' px-4 py-2.5 text-sm font-medium text-gray-800 shadow-xl dark:text-gray-100';
     div.setAttribute('_', 'on load wait ' + style[1] + ' then transition opacity to 0 then remove me');
     div.textContent = msg;
     container.appendChild(div);
@@ -76,33 +76,6 @@
     document.addEventListener('DOMContentLoaded', run);
     document.addEventListener('htmx:afterSwap', run);
   }
-
-  // Wires the arrow buttons on a deck row: they page the row sideways and
-  // only show while there is more to scroll in that direction. Vertical
-  // wheel/touch input is left alone so the page scrolls from anywhere.
-  initOnSwap('[data-deck-row]', function (wrap) {
-    if (wrap._init) return;
-    wrap._init = true;
-    var row = wrap.querySelector('.deck-row');
-    var prev = wrap.querySelector('[data-deck-prev]');
-    var next = wrap.querySelector('[data-deck-next]');
-
-    function update() {
-      var max = row.scrollWidth - row.clientWidth;
-      prev.classList.toggle('is-visible', row.scrollLeft > 4);
-      next.classList.toggle('is-visible', row.scrollLeft < max - 4);
-    }
-    function page(dir) {
-      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      row.scrollBy({ left: dir * Math.max(row.clientWidth * 0.8, 160), behavior: reduce ? 'auto' : 'smooth' });
-    }
-
-    prev.addEventListener('click', function () { page(-1); });
-    next.addEventListener('click', function () { page(1); });
-    row.addEventListener('scroll', update, { passive: true });
-    if (window.ResizeObserver) new ResizeObserver(update).observe(row);
-    update();
-  });
 
   // Blocks a deck/group import submit when the chosen file already exceeds
   // the server's configured BodyLimit (read from the form's data-max-bytes),
@@ -144,7 +117,7 @@
   document.addEventListener('htmx:confirm', function(e) {
     if (!e.detail.question) return;
     e.preventDefault();
-    swalGlass.fire({
+    swalStella.fire({
       title: 'Are you sure?',
       text: e.detail.question,
       icon: 'warning',
@@ -486,6 +459,9 @@
         var type = blob.type || 'image/png';
         var name = blob.name || 'pasted-' + Date.now() + extFor(type);
         setInputFile(fileInput, new File([blob], name, {type: type}));
+        // Pasting into a text field can target a collapsed media section.
+        var panel = widget.closest('details');
+        if (panel) panel.open = true;
         renderPreview();
       }
       widget._ipSetFile = setFile;

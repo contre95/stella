@@ -1,7 +1,7 @@
 <div id="review-card-wrap" class="flex flex-1 flex-col min-h-0 select-none">
 
   <!-- Session header -->
-  <div class="mb-3 flex shrink-0 items-center justify-between">
+  <div class="mx-auto mb-3 flex w-full max-w-3xl shrink-0 items-center justify-between gap-3">
     <span class="flex items-center gap-1.5 text-sm text-gray-400 dark:text-gray-500">
       <svg viewBox="-3.8 -3.8 45.60 45.60" class="h-4 w-4 shrink-0" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M1075.82857,431.195122 L1092.28571,431.195122 C1093.24511,431.195122 1094.03194,431.944117 1094.10822,432.896752 L1094.11429,433.04878 L1094.11429,457.146341 C1094.11429,458.118901 1093.37543,458.916524 1092.43569,458.993855 L1092.28571,459 L1075.82857,459 C1074.86917,459 1074.08235,458.251005 1074.00606,457.29837 L1074,457.146341 L1074,433.04878 C1074,432.076221 1074.73886,431.278598 1075.6786,431.201267 L1075.82857,431.195122 L1092.28571,431.195122 Z M1091.37143,455.292683 L1089.54286,455.292683 C1089.03791,455.292683 1088.62857,455.707639 1088.62857,456.219512 C1088.62857,456.694823 1088.98152,457.086568 1089.43623,457.140106 L1089.54286,457.146341 L1091.37143,457.146341 C1091.87637,457.146341 1092.28571,456.731386 1092.28571,456.219512 C1092.28571,455.707639 1091.87637,455.292683 1091.37143,455.292683 Z M1102.34286,421 C1104.36264,421 1106,422.659822 1106,424.707317 L1106,448.804878 C1106,450.852373 1104.36264,452.512195 1102.34286,452.512195 L1095.94246,452.512 L1095.94286,433.04878 C1095.94286,431.067334 1094.40943,429.448952 1092.47994,429.346602 L1092.28571,429.341463 L1082.22846,429.341 L1082.22857,424.707317 C1082.22857,422.659822 1083.86593,421 1085.88571,421 L1102.34286,421 Z M1086.05344,440.463415 C1085.45815,440.463415 1084.88108,440.640782 1084.39083,440.966741 L1084.21119,441.095885 L1084.05714,441.223746 C1083.50627,440.735085 1082.79712,440.463415 1082.06038,440.463415 C1081.25617,440.463415 1080.48485,440.787117 1079.91637,441.363404 C1079.34789,441.93969 1079.02857,442.721596 1079.02857,443.536846 C1079.02857,444.279753 1079.29389,444.995021 1079.77147,445.552286 L1079.90694,445.700252 L1083.39256,449.441469 C1083.56488,449.626659 1083.80567,449.731707 1084.05714,449.731707 C1084.2667,449.731707 1084.46884,449.658757 1084.63024,449.527144 L1084.72193,449.441251 L1088.21456,445.6922 C1088.76981,445.125089 1089.08571,444.347508 1089.08571,443.536846 C1089.08571,442.721814 1088.76608,441.939843 1088.19745,441.363404 C1087.62885,440.787001 1086.85796,440.463415 1086.05344,440.463415 Z M1086.05344,442.316702 C1086.37267,442.316702 1086.679,442.445343 1086.90481,442.674253 C1087.13028,442.903164 1087.25705,443.213421 1087.25705,443.536846 C1087.25705,443.767864 1087.19237,443.992164 1087.07315,444.184989 L1086.99516,444.296709 L1086.8954,444.40898 L1084.05713,447.455146 L1081.21766,444.407946 L1081.12406,444.301978 C1080.95023,444.081822 1080.85724,443.814417 1080.85724,443.536846 C1080.85724,443.213014 1080.98381,442.903018 1081.20948,442.674253 C1081.43539,442.445239 1081.74129,442.316702 1082.06038,442.316702 C1082.334,442.316702 1082.59804,442.411199 1082.80974,442.582208 L1082.91104,442.674006 L1083.41059,443.180418 L1083.49666,443.25747 C1083.82251,443.514309 1084.28051,443.516457 1084.6089,443.264169 L1084.70327,443.18085 L1085.20269,442.674099 L1085.30413,442.582283 C1085.51609,442.411237 1085.78017,442.316702 1086.05344,442.316702 Z M1078.57143,433.04878 L1076.74286,433.04878 C1076.23791,433.04878 1075.82857,433.463736 1075.82857,433.97561 C1075.82857,434.450921 1076.18152,434.842665 1076.63623,434.896204 L1076.74286,434.902439 L1078.57143,434.902439 C1079.07637,434.902439 1079.48571,434.487483 1079.48571,433.97561 C1079.48571,433.463736 1079.07637,433.04878 1078.57143,433.04878 Z" transform="translate(-1074, -421)"/></svg>
       {{if gt .Remaining 0}}{{.Remaining}} remaining{{else}}Learning ahead{{end}}
@@ -34,13 +34,13 @@
       hx-target="#contenido" hx-sync="#contenido:replace"
       hx-swap="outerHTML"
       hx-push-url="true"
-      class="text-sm text-gray-400 hover:text-pink-600 transition-colors dark:hover:text-pink-400"
-    >✕ End</a>
+      class="btn-ghost rounded-lg px-3 py-1 text-xs font-semibold"
+    >End</a>
     </div>
   </div>
 
   <!-- Card outer: fills remaining space, clips the flying-out card -->
-  <div id="card-outer" class="relative mx-auto w-full max-w-4xl flex-1 min-h-0" style="min-height: 240px;">
+  <div id="card-outer" class="relative mx-auto w-full max-w-3xl flex-1 min-h-0" style="min-height: 240px;">
 
     <!-- Drag-direction labels (float over card, not transformed with it) -->
     <div id="drag-label-again" class="pointer-events-none absolute left-4 top-6 z-20 opacity-0" style="transition: opacity 0.08s;">
@@ -70,7 +70,7 @@
       <!-- Front face (question) -->
       <div
         id="card-front"
-        class="absolute inset-0 flex flex-col items-center justify-center text-center overflow-hidden rounded-2xl glass-strong"
+        class="absolute inset-0 flex flex-col items-center justify-center text-center overflow-hidden rounded-xl surface-raised"
         style="transition: opacity 0.32s ease;"
       >
         {{if and .DeckImage (not $frontImg)}}
@@ -78,9 +78,9 @@
         {{end}}
         {{if $frontImg}}
         <img src="/images/{{$frontImg}}" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover blur-3xl scale-110" />
-        <div class="pointer-events-none absolute inset-0 bg-white/60 dark:bg-[#17161e]/70"></div>
+        <div class="face-scrim pointer-events-none absolute inset-0"></div>
         {{end}}
-        <span class="absolute top-4 left-1/2 -translate-x-1/2 z-20 text-xs font-semibold uppercase tracking-widest text-pink-500/80 dark:text-pink-300/70">
+        <span class="absolute top-4 left-1/2 -translate-x-1/2 z-20 text-xs font-medium text-gray-500">
           {{if eq .Card.View "forward"}}Question{{else}}Reverse{{end}}
         </span>
         {{if $frontImg}}
@@ -94,7 +94,7 @@
           {{template "icon-export" (dict "Class" "h-4 w-4")}}
         </a>
         {{end}}
-        <div class="face-fade face-fade-top absolute inset-x-0 top-0 h-14 rounded-t-2xl bg-gradient-to-b from-white/85 via-white/40 to-transparent dark:from-[#17161e]/85 dark:via-[#17161e]/40"></div>
+        <div class="face-fade face-fade-top absolute inset-x-0 top-0 h-14 rounded-t-2xl"></div>
         {{$frontAudio := ""}}{{if eq .Card.View "forward"}}{{$frontAudio = .Fact.AudioFront}}{{else}}{{$frontAudio = .Fact.AudioBack}}{{end}}
         <!-- Scroll viewport: centres content when it fits, scrolls when the card is too short for it -->
         <div id="card-scroll-front" class="relative z-10 flex w-full flex-1 min-h-0 flex-col overflow-y-auto overscroll-contain">
@@ -155,7 +155,7 @@
       <!-- Back face (answer) -->
       <div
         id="card-back"
-        class="absolute inset-0 flex flex-col items-center justify-center text-center overflow-hidden rounded-2xl glass-strong"
+        class="absolute inset-0 flex flex-col items-center justify-center text-center overflow-hidden rounded-xl surface-raised"
         style="display: none; opacity: 0; pointer-events: none;"
       >
         {{if and .DeckImage (not $backImg)}}
@@ -163,9 +163,9 @@
         {{end}}
         {{if $backImg}}
         <img src="/images/{{$backImg}}" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover blur-3xl scale-110" />
-        <div class="pointer-events-none absolute inset-0 bg-white/60 dark:bg-[#17161e]/70"></div>
+        <div class="face-scrim pointer-events-none absolute inset-0"></div>
         {{end}}
-        <span class="absolute top-4 left-1/2 -translate-x-1/2 z-20 text-xs font-semibold uppercase tracking-widest text-emerald-500/80 dark:text-emerald-300/70">Answer</span>
+        <span class="absolute top-4 left-1/2 -translate-x-1/2 z-20 text-xs font-medium text-gray-500">Answer</span>
         {{if $backImg}}
         <a
           href="/images/{{$backImg}}"
@@ -177,7 +177,7 @@
           {{template "icon-export" (dict "Class" "h-4 w-4")}}
         </a>
         {{end}}
-        <div class="face-fade face-fade-top absolute inset-x-0 top-0 h-14 rounded-t-2xl bg-gradient-to-b from-white/85 via-white/40 to-transparent dark:from-[#17161e]/85 dark:via-[#17161e]/40"></div>
+        <div class="face-fade face-fade-top absolute inset-x-0 top-0 h-14 rounded-t-2xl"></div>
         {{$backAudio := ""}}{{if eq .Card.View "forward"}}{{$backAudio = .Fact.AudioBack}}{{else}}{{$backAudio = .Fact.AudioFront}}{{end}}
         <!-- Scroll viewport: centres content when it fits, scrolls when the card is too short for it -->
         <div id="card-scroll-back" class="relative z-10 flex w-full flex-1 min-h-0 flex-col overflow-y-auto overscroll-contain">
@@ -187,7 +187,7 @@
               <img src="/images/{{$backImg}}" alt="" class="max-h-[55vh] w-auto max-w-full rounded-lg object-contain pointer-events-none" />
             </div>
             {{end}}
-            <div id="face-content-back" class="md-content w-full text-justify font-medium leading-relaxed text-gray-900 dark:text-white">
+            <div id="face-content-back" class="md-content w-full text-justify [text-align-last:center] font-medium leading-relaxed text-gray-900 dark:text-white">
               {{md $backText}}
             </div>
           </div>
@@ -207,7 +207,7 @@
           </div>
         </div>
         {{end}}
-        <div class="face-fade face-fade-bottom absolute inset-x-0 bottom-0 h-16 rounded-b-2xl bg-gradient-to-t from-white/85 via-white/40 to-transparent dark:from-[#17161e]/85 dark:via-[#17161e]/40"></div>
+        <div class="face-fade face-fade-bottom absolute inset-x-0 bottom-0 h-16 rounded-b-2xl"></div>
         <button
           type="button"
           id="edit-card-btn"
@@ -254,11 +254,11 @@
   </div>
 
   <!-- Button area — fixed height so the card above never resizes -->
-  <div class="mx-auto w-full max-w-4xl mt-3 shrink-0" style="min-height: 56px;">
+  <div class="mx-auto w-full max-w-3xl mt-3 shrink-0" style="min-height: 56px;">
     <!-- Tap to reveal — shown before flip -->
     <button id="tap-to-reveal-btn"
-      class="w-full rounded-2xl py-4 text-sm font-bold transition-colors bg-white/60 text-gray-600 ring-1 ring-inset ring-gray-300/50 hover:bg-white/80 dark:bg-white/10 dark:text-gray-300 dark:ring-white/10 dark:hover:bg-white/20 cursor-pointer"
-      style="min-height: 56px;">Show Answer</button>
+      class="btn-primary w-full cursor-pointer rounded-xl text-sm font-semibold"
+      style="min-height: 62px;">Show Answer <kbd class="ml-2 hidden rounded border border-white/40 px-1.5 py-0.5 text-[10px] font-medium sm:inline">Space</kbd></button>
 
     <!-- Grade buttons — shown after flip. Mnemosyne grades 0-5. -->
     {{$gradeURL := printf "/review/%s/grade?decks=%s" .Card.ID .DeckFilter}}{{if .LearnAhead}}{{$gradeURL = printf "%s&learnahead=1" $gradeURL}}{{end}}
@@ -269,39 +269,33 @@
     <button
       data-grade="0" data-url="{{$gradeURL}}"
       title="Complete blackout — no recall at all · {{index .Previews 0}}"
-      class="cursor-pointer rounded-2xl py-2 transition-colors bg-red-500/25 text-red-600 ring-1 ring-inset ring-red-500/40 hover:bg-red-500/40 active:bg-red-500/50 dark:text-red-400 dark:ring-red-400/40 dark:hover:bg-red-500/35"
-      style="min-height: 56px;"
-    ><span class="block text-lg font-black leading-none">0</span><span class="mt-1 block text-[10px] font-semibold uppercase tracking-wide opacity-80">Blackout</span></button>
+      class="grade-btn rounded-xl px-0.5 py-2" style="--grade: #ef4444;"
+    ><span class="grade-num block text-lg font-bold leading-none">0</span><span class="mt-1 block text-xs font-medium">Blackout</span><span class="mt-0.5 block text-[10px] leading-tight text-gray-500">{{index .Previews 0}}</span></button>
     <button
       data-grade="1" data-url="{{$gradeURL}}"
       title="Complete failure — the answer only felt familiar · {{index .Previews 1}}"
-      class="cursor-pointer rounded-2xl py-2 transition-colors bg-rose-500/25 text-rose-600 ring-1 ring-inset ring-rose-500/40 hover:bg-rose-500/40 active:bg-rose-500/50 dark:text-rose-400 dark:ring-rose-400/40 dark:hover:bg-rose-500/35"
-      style="min-height: 56px;"
-    ><span class="block text-lg font-black leading-none">1</span><span class="mt-1 block text-[10px] font-semibold uppercase tracking-wide opacity-80">Fail</span></button>
+      class="grade-btn rounded-xl px-0.5 py-2" style="--grade: #f43f5e;"
+    ><span class="grade-num block text-lg font-bold leading-none">1</span><span class="mt-1 block text-xs font-medium">Fail</span><span class="mt-0.5 block text-[10px] leading-tight text-gray-500">{{index .Previews 1}}</span></button>
     <button
       data-grade="2" data-url="{{$gradeURL}}"
       title="Incorrect, but you knew it was wrong · {{index .Previews 2}}"
-      class="cursor-pointer rounded-2xl py-2 transition-colors bg-orange-500/25 text-orange-600 ring-1 ring-inset ring-orange-500/40 hover:bg-orange-500/40 active:bg-orange-500/50 dark:text-orange-400 dark:ring-orange-400/40 dark:hover:bg-orange-500/35"
-      style="min-height: 56px;"
-    ><span class="block text-lg font-black leading-none">2</span><span class="mt-1 block text-[10px] font-semibold uppercase tracking-wide opacity-80">Wrong</span></button>
+      class="grade-btn rounded-xl px-0.5 py-2" style="--grade: #f97316;"
+    ><span class="grade-num block text-lg font-bold leading-none">2</span><span class="mt-1 block text-xs font-medium">Wrong</span><span class="mt-0.5 block text-[10px] leading-tight text-gray-500">{{index .Previews 2}}</span></button>
     <button
       data-grade="3" data-url="{{$gradeURL}}"
       title="Correct, but difficult to remember · {{index .Previews 3}}"
-      class="cursor-pointer rounded-2xl py-2 transition-colors bg-amber-500/25 text-amber-600 ring-1 ring-inset ring-amber-500/40 hover:bg-amber-500/40 active:bg-amber-500/50 dark:text-amber-400 dark:ring-amber-400/40 dark:hover:bg-amber-500/35"
-      style="min-height: 56px;"
-    ><span class="block text-lg font-black leading-none">3</span><span class="mt-1 block text-[10px] font-semibold uppercase tracking-wide opacity-80">Hard</span></button>
+      class="grade-btn rounded-xl px-0.5 py-2" style="--grade: #f59e0b;"
+    ><span class="grade-num block text-lg font-bold leading-none">3</span><span class="mt-1 block text-xs font-medium">Hard</span><span class="mt-0.5 block text-[10px] leading-tight text-gray-500">{{index .Previews 3}}</span></button>
     <button
       data-grade="4" data-url="{{$gradeURL}}"
       title="Correct with slight hesitation · {{index .Previews 4}}"
-      class="cursor-pointer rounded-2xl py-2 transition-colors bg-emerald-500/25 text-emerald-600 ring-1 ring-inset ring-emerald-500/40 hover:bg-emerald-500/40 active:bg-emerald-500/50 dark:text-emerald-400 dark:ring-emerald-400/40 dark:hover:bg-emerald-500/35"
-      style="min-height: 56px;"
-    ><span class="block text-lg font-black leading-none">4</span><span class="mt-1 block text-[10px] font-semibold uppercase tracking-wide opacity-80">Good</span></button>
+      class="grade-btn rounded-xl px-0.5 py-2" style="--grade: #10b981;"
+    ><span class="grade-num block text-lg font-bold leading-none">4</span><span class="mt-1 block text-xs font-medium">Good</span><span class="mt-0.5 block text-[10px] leading-tight text-gray-500">{{index .Previews 4}}</span></button>
     <button
       data-grade="5" data-url="{{$gradeURL}}"
       title="Perfect recall · {{index .Previews 5}}"
-      class="cursor-pointer rounded-2xl py-2 transition-colors bg-pink-500/25 text-pink-600 ring-1 ring-inset ring-pink-500/40 hover:bg-pink-500/40 active:bg-pink-500/50 dark:text-pink-400 dark:ring-pink-400/40 dark:hover:bg-pink-500/35"
-      style="min-height: 56px;"
-    ><span class="block text-lg font-black leading-none">5</span><span class="mt-1 block text-[10px] font-semibold uppercase tracking-wide opacity-80">Perfect</span></button>
+      class="grade-btn rounded-xl px-0.5 py-2" style="--grade: #ec4899;"
+    ><span class="grade-num block text-lg font-bold leading-none">5</span><span class="mt-1 block text-xs font-medium">Perfect</span><span class="mt-0.5 block text-[10px] leading-tight text-gray-500">{{index .Previews 5}}</span></button>
     </div>
   </div>
 

@@ -7,36 +7,36 @@
   hx-target="this"
   hx-swap="outerHTML"
   hx-encoding="multipart/form-data"
-  class="glass rounded-2xl p-5 sm:p-6"
+  class="surface rounded-xl p-5 sm:p-6"
 >
   <div class="grid gap-4 sm:grid-cols-2">
     <label class="block">
-      <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Front</span>
+      <span class="label">Front</span>
       <textarea
         name="front"
         required
         rows="2"
         placeholder="Question / prompt — Markdown works: # Title, **bold**, - list"
-        class="{{errClass .Errors "front" "glass-input mt-1.5 w-full rounded-xl px-3 py-2 text-sm"}}"
+        class="{{errClass .Errors "front" "input mt-1.5 w-full rounded-xl px-3 py-2 text-sm"}}"
       >{{.Values.Front}}</textarea>
-      {{if index .Errors "front"}}<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{index .Errors "front"}}</p>{{end}}
+      {{if index .Errors "front"}}<p class="field-error">{{index .Errors "front"}}</p>{{end}}
     </label>
 
     <label class="block">
-      <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Back</span>
+      <span class="label">Back</span>
       <textarea
         name="back"
         rows="2"
         placeholder="Answer"
-        class="glass-input mt-1.5 w-full rounded-xl px-3 py-2 text-sm"
+        class="input mt-1.5 w-full rounded-xl px-3 py-2 text-sm"
       >{{.Values.Back}}</textarea>
     </label>
 
     <label class="block">
-      <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Initial grade</span>
+      <span class="label">Initial grade</span>
       <select
         name="grade"
-        class="glass-input mt-1.5 w-full rounded-xl px-3 py-2 text-sm"
+        class="input mt-1.5 w-full rounded-xl px-3 py-2 text-sm"
       >
         <option value="-1" {{if or (eq .Values.Grade "") (eq .Values.Grade "-1")}}selected{{end}}>Unseen (grade in review)</option>
         <option value="0" {{if eq .Values.Grade "0"}}selected{{end}}>0 — blackout</option>
@@ -49,76 +49,22 @@
     </label>
 
     <label class="block">
-      <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Deck</span>
+      <span class="label">Deck</span>
       <select
         name="deckId"
         required
-        class="{{errClass .Errors "deckId" "glass-input mt-1.5 w-full rounded-xl px-3 py-2 text-sm"}}"
+        class="{{errClass .Errors "deckId" "input mt-1.5 w-full rounded-xl px-3 py-2 text-sm"}}"
       >
         <option value="" disabled {{if eq .Values.DeckID ""}}selected{{end}}>Select a deck</option>
         {{range .Decks}}
           <option value="{{.ID}}" {{if eq $.Values.DeckID .ID}}selected{{end}}>{{.Name}}</option>
         {{end}}
       </select>
-      {{if index .Errors "deckId"}}<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{index .Errors "deckId"}}</p>{{end}}
+      {{if index .Errors "deckId"}}<p class="field-error">{{index .Errors "deckId"}}</p>{{end}}
     </label>
-
-    <div class="block">
-      <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Front image <span class="font-normal normal-case">(optional)</span></span>
-      <div class="image-paste-widget">
-        <input
-          type="file"
-          name="image_front"
-          accept=".jpg,.jpeg,.png,.gif,.webp"
-          class="{{errClass .Errors "image_front" "glass-input mt-1.5 w-full rounded-xl px-3 py-1.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-pink-500/15 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-pink-700 hover:file:bg-pink-500/25 dark:file:text-pink-300"}}"
-        />
-        <div class="paste-ui"></div>
-      </div>
-      {{if index .Errors "image_front"}}<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{index .Errors "image_front"}}</p>{{end}}
-    </div>
-
-    <div class="block">
-      <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Back image <span class="font-normal normal-case">(optional)</span></span>
-      <div class="image-paste-widget">
-        <input
-          type="file"
-          name="image_back"
-          accept=".jpg,.jpeg,.png,.gif,.webp"
-          class="{{errClass .Errors "image_back" "glass-input mt-1.5 w-full rounded-xl px-3 py-1.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-pink-500/15 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-pink-700 hover:file:bg-pink-500/25 dark:file:text-pink-300"}}"
-        />
-        <div class="paste-ui"></div>
-      </div>
-      {{if index .Errors "image_back"}}<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{index .Errors "image_back"}}</p>{{end}}
-    </div>
-
-    <div class="block">
-      <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Front audio <span class="font-normal normal-case">(optional)</span></span>
-      <div class="audio-rec-widget" data-for="audio_front">
-        <input
-          type="file"
-          name="audio_front"
-          accept=".mp3,.ogg,.wav,.m4a,.webm,.aac,.flac"
-          class="{{errClass .Errors "audio_front" "glass-input mt-1.5 w-full rounded-xl px-3 py-1.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-pink-500/15 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-pink-700 hover:file:bg-pink-500/25 dark:file:text-pink-300"}}"
-        />
-        <div class="rec-ui"></div>
-      </div>
-      {{if index .Errors "audio_front"}}<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{index .Errors "audio_front"}}</p>{{end}}
-    </div>
-
-    <div class="block">
-      <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Back audio <span class="font-normal normal-case">(optional)</span></span>
-      <div class="audio-rec-widget" data-for="audio_back">
-        <input
-          type="file"
-          name="audio_back"
-          accept=".mp3,.ogg,.wav,.m4a,.webm,.aac,.flac"
-          class="{{errClass .Errors "audio_back" "glass-input mt-1.5 w-full rounded-xl px-3 py-1.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-pink-500/15 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-pink-700 hover:file:bg-pink-500/25 dark:file:text-pink-300"}}"
-        />
-        <div class="rec-ui"></div>
-      </div>
-      {{if index .Errors "audio_back"}}<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{index .Errors "audio_back"}}</p>{{end}}
-    </div>
   </div>
+
+  {{template "card_media_fields" .}}
 
   <div class="mt-4 flex items-center justify-between">
     <label class="flex items-center gap-2">
@@ -141,4 +87,69 @@
 </form>
 {{if .ListOOB}}
   <div id="card-list" hx-swap-oob="innerHTML">{{template "components/card_list" .}}</div>
+{{end}}
+
+{{/* card_media_fields is shared with the deck page's add form. It stays
+     collapsed unless one of its fields was rejected. */}}
+{{define "card_media_fields"}}
+<details class="collapse-panel mt-4" {{if or (index .Errors "image_front") (index .Errors "image_back") (index .Errors "audio_front") (index .Errors "audio_back")}}open{{end}}>
+  <summary class="label flex w-max items-center gap-1.5">
+    <svg class="collapse-panel-icon h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+    Images and audio
+  </summary>
+  <div class="mt-3 grid gap-4 sm:grid-cols-2">
+    <div class="block">
+      <span class="label">Front image</span>
+      <div class="image-paste-widget">
+        <input
+          type="file"
+          name="image_front"
+          accept=".jpg,.jpeg,.png,.gif,.webp"
+          class="{{errClass .Errors "image_front" "input mt-1.5 w-full rounded-lg px-3 py-1.5 text-sm"}}"
+        />
+        <div class="paste-ui"></div>
+      </div>
+      {{if index .Errors "image_front"}}<p class="field-error">{{index .Errors "image_front"}}</p>{{end}}
+    </div>
+    <div class="block">
+      <span class="label">Back image</span>
+      <div class="image-paste-widget">
+        <input
+          type="file"
+          name="image_back"
+          accept=".jpg,.jpeg,.png,.gif,.webp"
+          class="{{errClass .Errors "image_back" "input mt-1.5 w-full rounded-lg px-3 py-1.5 text-sm"}}"
+        />
+        <div class="paste-ui"></div>
+      </div>
+      {{if index .Errors "image_back"}}<p class="field-error">{{index .Errors "image_back"}}</p>{{end}}
+    </div>
+    <div class="block">
+      <span class="label">Front audio</span>
+      <div class="audio-rec-widget" data-for="audio_front">
+        <input
+          type="file"
+          name="audio_front"
+          accept=".mp3,.ogg,.wav,.m4a,.webm,.aac,.flac"
+          class="{{errClass .Errors "audio_front" "input mt-1.5 w-full rounded-lg px-3 py-1.5 text-sm"}}"
+        />
+        <div class="rec-ui"></div>
+      </div>
+      {{if index .Errors "audio_front"}}<p class="field-error">{{index .Errors "audio_front"}}</p>{{end}}
+    </div>
+    <div class="block">
+      <span class="label">Back audio</span>
+      <div class="audio-rec-widget" data-for="audio_back">
+        <input
+          type="file"
+          name="audio_back"
+          accept=".mp3,.ogg,.wav,.m4a,.webm,.aac,.flac"
+          class="{{errClass .Errors "audio_back" "input mt-1.5 w-full rounded-lg px-3 py-1.5 text-sm"}}"
+        />
+        <div class="rec-ui"></div>
+      </div>
+      {{if index .Errors "audio_back"}}<p class="field-error">{{index .Errors "audio_back"}}</p>{{end}}
+    </div>
+  </div>
+</details>
 {{end}}

@@ -1,23 +1,23 @@
 {{if .Facts}}
-  <div class="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+  <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
     {{range $i, $fact := .Facts}}
       <div class="fact-card aspect-[5/7]" tabindex="0" role="button" aria-pressed="false" aria-label="Flip card: {{$fact.Fact.Front}}">
         <div class="fact-card-inner">
 
           <!-- Front face -->
-          <div class="fact-face rounded-2xl p-3">
+          <div class="fact-face rounded-xl p-3">
             {{if $.DeckImage}}<img src="/images/{{$.DeckImage}}" alt="" class="fact-face-bg" aria-hidden="true" />{{end}}
             <span class="fact-pip" aria-hidden="true">
               {{range $fact.Cards}}<i class="{{.Status}}"></i>{{end}}
             </span>
             <span class="fact-indicators">
-              <span class="fact-ind{{if $fact.HasImage}} fact-ind-img{{end}}" aria-label="Has image" title="Has image">
+              <span class="ind{{if $fact.HasImage}} ind-img{{end}}" aria-label="Has image" title="Has image">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 21"/></svg>
               </span>
-              <span class="fact-ind{{if $fact.HasAudio}} fact-ind-aud{{end}}" aria-label="Has audio" title="Has audio">
+              <span class="ind{{if $fact.HasAudio}} ind-aud{{end}}" aria-label="Has audio" title="Has audio">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13"/><circle cx="6" cy="19" r="3"/><circle cx="18" cy="16" r="3"/></svg>
               </span>
-              <span class="fact-ind{{if $fact.HasReverse}} fact-ind-rev{{end}}" aria-label="Has reverse" title="Has reverse">↔</span>
+              <span class="ind{{if $fact.HasReverse}} ind-rev{{end}}" aria-label="Has reverse" title="Has reverse">↔</span>
             </span>
             <div class="fact-scroll-wrap relative flex min-h-0 w-full flex-1 flex-col overflow-y-auto overscroll-contain px-2 text-center">
               <div class="m-auto flex w-full flex-col items-center gap-2">
@@ -43,7 +43,7 @@
           </div>
 
           <!-- Back face -->
-          <div class="fact-face fact-face-back rounded-2xl p-3" {{with $fact.DeckColor}}style="border-color:{{.}}45"{{end}}>
+          <div class="fact-face fact-face-back rounded-xl p-3">
             {{if $.DeckImage}}<img src="/images/{{$.DeckImage}}" alt="" class="fact-face-bg" aria-hidden="true" />{{end}}
             <span class="relative shrink-0 text-center text-[10px] font-semibold uppercase tracking-widest" {{with $fact.DeckColor}}style="color:{{.}}"{{end}}>Back</span>
             <div class="fact-scroll-wrap relative flex min-h-0 w-full flex-1 flex-col overflow-y-auto overscroll-contain px-2 text-center">
@@ -124,115 +124,6 @@
       </div>
     {{end}}
   </div>
-  <style>
-    .fact-card {
-      position: relative;
-      perspective: 1200px;
-      cursor: pointer;
-      transition: transform 0.18s ease;
-    }
-    .fact-card:hover { transform: translateY(-3px); }
-    .fact-card:focus-visible {
-      outline: 2px solid #ec4899;
-      outline-offset: 3px;
-      border-radius: 1rem;
-    }
-    .fact-card-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
-      transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1);
-    }
-    .fact-card.is-flipped .fact-card-inner { transform: rotateY(180deg); }
-    .fact-face {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      /* Opaque faces: translucency bleeds the other side through during the flip */
-      background: #fdfcff;
-      border: 1px solid rgba(17, 24, 39, 0.08);
-      box-shadow: 0 8px 32px rgba(24, 16, 48, 0.08);
-    }
-    .dark .fact-face {
-      background: #191822;
-      border-color: rgba(255, 255, 255, 0.09);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-    }
-    .fact-face-back { transform: rotateY(180deg); }
-    .fact-scroll-wrap {
-      scrollbar-width: thin;
-      scrollbar-color: rgba(120, 120, 120, 0.35) transparent;
-    }
-    .fact-scroll-wrap::-webkit-scrollbar { width: 4px; }
-    .fact-scroll-wrap::-webkit-scrollbar-thumb { border-radius: 9999px; background: rgba(120, 120, 120, 0.35); }
-    .fact-scroll-wrap::-webkit-scrollbar-track { background: transparent; }
-    .fact-face-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      pointer-events: none;
-      filter: grayscale(1);
-      opacity: 0.13;
-    }
-    .dark .fact-face-bg { opacity: 0.1; }
-    @media (prefers-reduced-motion: reduce) {
-      .fact-card, .fact-card-inner { transition: none; }
-    }
-    .fact-pip {
-      position: absolute;
-      top: 0.625rem;
-      left: 0.625rem;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      pointer-events: none;
-    }
-    .fact-pip i {
-      display: block;
-      width: 5px;
-      height: 5px;
-      transform: rotate(45deg);
-      background: #ec4899;
-    }
-    .fact-pip i.unseen { background: #9ca3af; }
-    .fact-pip i.learning { background: #f59e0b; }
-    .fact-pip-br { top: auto; left: auto; bottom: 0.625rem; right: 0.625rem; }
-    .fact-indicators {
-      position: absolute;
-      top: 0.45rem;
-      right: 0.45rem;
-      display: flex;
-      gap: 3px;
-      pointer-events: none;
-    }
-    .fact-ind {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 9px;
-      font-weight: 700;
-      line-height: 1;
-      border-radius: 999px;
-      padding: 2px 5px;
-      color: rgba(156, 163, 175, 0.6);
-      background: rgba(156, 163, 175, 0.08);
-    }
-    .fact-ind svg { width: 9px; height: 9px; stroke: currentColor; }
-    .fact-ind-img  { color: #ca8a04; background: rgba(234, 179,   8, 0.12); }
-    .fact-ind-aud  { color: #3b82f6; background: rgba( 59, 130, 246, 0.12); }
-    .fact-ind-rev  { color: #7c3aed; background: rgba(124,  58, 237, 0.12); }
-    .dark .fact-ind { color: rgba(75, 85, 99, 0.7); }
-    .dark .fact-ind-img { color: #facc15; background: rgba(234, 179,   8, 0.18); }
-    .dark .fact-ind-aud { color: #60a5fa; background: rgba( 59, 130, 246, 0.18); }
-    .dark .fact-ind-rev { color: #a78bfa; background: rgba(124,  58, 237, 0.18); }
-  </style>
   <script>
     if (!window.stellaFactFlip) {
       window.stellaFactFlip = true;
@@ -259,8 +150,8 @@
     }
   </script>
 {{else}}
-  <div class="glass rounded-2xl border-dashed p-10 text-center">
-    <p class="text-sm text-gray-500 dark:text-gray-400">No cards in this deck yet. Add the first one above.</p>
+  <div class="empty">
+    <p>No cards in this deck yet. Add the first one above.</p>
   </div>
 {{end}}
 {{if .EditFormOOB}}{{template "components/card_edit_form_oob" .}}{{end}}
