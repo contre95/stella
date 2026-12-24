@@ -44,7 +44,9 @@ offered only the tools its token covers.
 | `decks:read` | `list_decks`, `list_groups`, `list_tags` |
 | `decks:write` | `create_deck`, `rename_deck`, `set_deck_group`, `create_group`, `rename_group`, `create_tag`, `rename_tag`, `tag_deck`, `untag_deck` |
 | `decks:delete` | `delete_deck`, `delete_group`, `delete_tag` |
-| `sync` | none: it covers the [device sync](device-sync.md) API |
+
+The [device sync](device-sync.md) API uses the same tokens: `cards:read` to download and
+`cards:write` to upload.
 
 ## Tools
 
