@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -61,7 +62,7 @@ func newTestCards(t *testing.T) (*Service, string) {
 // in-memory client and returns a ready-to-call session.
 func newTestSessionFor(t *testing.T, cardsService *Service) *mcpsdk.ClientSession {
 	t.Helper()
-	srv := NewMCPServer("stella-test", "0.0.0", cardsService, auth.LocalUserID)
+	srv := NewMCPServer("stella-test", "0.0.0", cardsService, auth.LocalUserID, auth.AllScopes())
 
 	ctx := context.Background()
 	serverT, clientT := mcpsdk.NewInMemoryTransports()
@@ -635,5 +636,37 @@ func TestGetCardImage(t *testing.T) {
 	}
 	if res := call(map[string]any{"factId": "no-such-fact"}); !res.IsError {
 		t.Error("expected a tool error for an unknown factId")
+	}
+}
+
+func TestToolsLimitedToScopes(t *testing.T) {
+	cardsService, _ := newTestCards(t)
+	srv := NewMCPServer("stella-test", "0.0.0", cardsService, auth.LocalUserID, auth.Scopes{auth.ScopeDecksRead})
+	clientTransport, serverTransport := mcpsdk.NewInMemoryTransports()
+	ctx := context.Background()
+	if _, err := srv.Connect(ctx, serverTransport, nil); err != nil {
+		t.Fatal(err)
+	}
+	client := mcpsdk.NewClient(&mcpsdk.Implementation{Name: "test", Version: "0"}, nil)
+	cs, err := client.Connect(ctx, clientTransport, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cs.Close()
+
+	list, err := cs.ListTools(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, tool := range list.Tools {
+		names = append(names, tool.Name)
+	}
+	if got := strings.Join(names, " "); got != "list_decks list_groups list_tags" {
+		t.Fatalf("tools = %q", got)
+	}
+	res, err := cs.CallTool(ctx, &mcpsdk.CallToolParams{Name: "create_deck", Arguments: map[string]any{"name": "x"}})
+	if err == nil && !res.IsError {
+		t.Fatal("create_deck succeeded without decks:write")
 	}
 }

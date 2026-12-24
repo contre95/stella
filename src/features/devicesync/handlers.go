@@ -14,7 +14,7 @@ import (
 )
 
 // Handler exposes the sync protocol under /api/x4. Every route requires a
-// bearer API token — even in single-user mode, where the token doubles as the
+// API token with the sync scope — even in single-user mode, where the token doubles as the
 // only thing keeping a LAN-open write API from being anonymous. Tokens are
 // minted at /settings/tokens and placed in the device's sync.json.
 type Handler struct {
@@ -39,9 +39,12 @@ func (h *Handler) bearerAuth(c *fiber.Ctx) error {
 	if len(parts) != 2 || !strings.EqualFold(parts[0], "bearer") {
 		return fiber.NewError(fiber.StatusUnauthorized, "missing bearer token")
 	}
-	user, err := h.authSvc.UserByBearer(c.Context(), parts[1])
+	user, scopes, err := h.authSvc.Authenticate(c.Context(), parts[1])
 	if err != nil {
 		return fiber.NewError(fiber.StatusUnauthorized, "invalid token")
+	}
+	if !scopes.Has(auth.ScopeSync) {
+		return fiber.NewError(fiber.StatusForbidden, "token lacks the sync scope")
 	}
 	c.Locals(localsSyncUserID, user.ID)
 	return c.Next()
