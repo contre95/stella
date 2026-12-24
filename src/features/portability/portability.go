@@ -8,6 +8,7 @@ import "github.com/contre95/stella/src/srs"
 // GroupExport is the JSON-serialisable manifest for a group export zip.
 type GroupExport struct {
 	Name  string       `json:"name"`
+	Skill string       `json:"skill,omitempty"`
 	Decks []DeckExport `json:"decks"`
 }
 

@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/contre95/stella/src/features/config"
 	"github.com/contre95/stella/src/srs"
@@ -513,6 +514,36 @@ func (s *Service) UpdateGroup(ctx context.Context, userID, id, name string) (*sr
 		return nil, err
 	}
 	g.Name = name
+	if err := s.repo.UpdateGroup(ctx, g); err != nil {
+		return nil, err
+	}
+	return g, nil
+}
+
+// MaxSkillLength caps a group's skill, in characters.
+const MaxSkillLength = 20000
+
+// NormalizeSkill trims a skill and converts the CRLF line endings browsers
+// submit, rejecting one longer than MaxSkillLength.
+func NormalizeSkill(skill string) (string, error) {
+	skill = strings.TrimSpace(strings.ReplaceAll(skill, "\r\n", "\n"))
+	if utf8.RuneCountInString(skill) > MaxSkillLength {
+		return "", fmt.Errorf("skill must be at most %d characters", MaxSkillLength)
+	}
+	return skill, nil
+}
+
+// SetGroupSkill replaces a group's skill; an empty string removes it.
+func (s *Service) SetGroupSkill(ctx context.Context, userID, id, skill string) (*srs.Group, error) {
+	skill, err := NormalizeSkill(skill)
+	if err != nil {
+		return nil, err
+	}
+	g, err := s.repo.GetGroup(ctx, userID, id)
+	if err != nil {
+		return nil, err
+	}
+	g.Skill = skill
 	if err := s.repo.UpdateGroup(ctx, g); err != nil {
 		return nil, err
 	}

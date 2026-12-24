@@ -86,6 +86,7 @@ CREATE TABLE IF NOT EXISTS groups (
 	id      TEXT PRIMARY KEY,
 	user_id TEXT NOT NULL,
 	name    TEXT NOT NULL,
+	skill   TEXT NOT NULL DEFAULT '',
 	FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
@@ -190,7 +191,25 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_cards_sync ON cards(user_id, sync_id);
 	if _, err := s.db.Exec(indexes); err != nil {
 		return fmt.Errorf("creating sync indexes: %w", err)
 	}
-	return s.addDeckSyncEnabled()
+	if err := s.addDeckSyncEnabled(); err != nil {
+		return err
+	}
+	return s.addGroupSkill()
+}
+
+// addGroupSkill upgrades databases created before groups.skill existed.
+func (s *SqliteSRS) addGroupSkill() error {
+	var n int
+	if err := s.db.QueryRow(`SELECT count(*) FROM pragma_table_info('groups') WHERE name='skill'`).Scan(&n); err != nil {
+		return fmt.Errorf("inspecting groups table: %w", err)
+	}
+	if n > 0 {
+		return nil
+	}
+	if _, err := s.db.Exec(`ALTER TABLE groups ADD COLUMN skill TEXT NOT NULL DEFAULT ''`); err != nil {
+		return fmt.Errorf("adding groups.skill: %w", err)
+	}
+	return nil
 }
 
 // addDeckSyncEnabled upgrades databases created before decks.sync_enabled
@@ -568,14 +587,14 @@ func (s *SqliteSRS) DeleteDeck(ctx context.Context, userID, id string) error {
 //
 
 func (s *SqliteSRS) AddGroup(ctx context.Context, g *srs.Group) error {
-	_, err := s.db.ExecContext(ctx, `INSERT INTO groups (id, user_id, name) VALUES (?, ?, ?)`, g.ID, g.UserID, g.Name)
+	_, err := s.db.ExecContext(ctx, `INSERT INTO groups (id, user_id, name, skill) VALUES (?, ?, ?, ?)`, g.ID, g.UserID, g.Name, g.Skill)
 	return err
 }
 
 func (s *SqliteSRS) GetGroup(ctx context.Context, userID, id string) (*srs.Group, error) {
 	var g srs.Group
-	err := s.db.QueryRowContext(ctx, `SELECT id, user_id, name FROM groups WHERE id=? AND user_id=?`, id, userID).
-		Scan(&g.ID, &g.UserID, &g.Name)
+	err := s.db.QueryRowContext(ctx, `SELECT id, user_id, name, skill FROM groups WHERE id=? AND user_id=?`, id, userID).
+		Scan(&g.ID, &g.UserID, &g.Name, &g.Skill)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, srs.ErrNotFound
 	}
@@ -586,12 +605,12 @@ func (s *SqliteSRS) GetGroup(ctx context.Context, userID, id string) (*srs.Group
 }
 
 func (s *SqliteSRS) UpdateGroup(ctx context.Context, g *srs.Group) error {
-	_, err := s.db.ExecContext(ctx, `UPDATE groups SET name=? WHERE id=? AND user_id=?`, g.Name, g.ID, g.UserID)
+	_, err := s.db.ExecContext(ctx, `UPDATE groups SET name=?, skill=? WHERE id=? AND user_id=?`, g.Name, g.Skill, g.ID, g.UserID)
 	return err
 }
 
 func (s *SqliteSRS) ListGroups(ctx context.Context, userID string) ([]*srs.Group, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT id, user_id, name FROM groups WHERE user_id=? ORDER BY name`, userID)
+	rows, err := s.db.QueryContext(ctx, `SELECT id, user_id, name, skill FROM groups WHERE user_id=? ORDER BY name`, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -599,7 +618,7 @@ func (s *SqliteSRS) ListGroups(ctx context.Context, userID string) ([]*srs.Group
 	var groups []*srs.Group
 	for rows.Next() {
 		var g srs.Group
-		if err := rows.Scan(&g.ID, &g.UserID, &g.Name); err != nil {
+		if err := rows.Scan(&g.ID, &g.UserID, &g.Name, &g.Skill); err != nil {
 			return nil, err
 		}
 		groups = append(groups, &g)

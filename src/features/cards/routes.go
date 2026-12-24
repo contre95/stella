@@ -35,6 +35,7 @@ func (h *Handler) RegisterRoutes(app *fiber.App) {
 
 	app.Post("/groups", h.AddGroup)
 	app.Put("/groups/:id", h.UpdateGroup)
+	app.Put("/groups/:id/skill", h.SetGroupSkill)
 	app.Delete("/groups/:id", h.DeleteGroup)
 	app.Get("/groups/:id", h.RenderGroupPage)
 

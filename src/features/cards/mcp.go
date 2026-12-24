@@ -84,7 +84,8 @@ func NewMCPServer(name, version string, cardsService *Service, userID string, sc
 		Name: "create_card",
 		Description: "Create a flashcard (a \"fact\") in Stella. A forward card " +
 			"(front -> back) is always made; set reverse to also make a back -> front " +
-			"card. Omit grade to add it as a new, unseen card for the normal review queue.",
+			"card. Omit grade to add it as a new, unseen card for the normal review queue. " +
+			skillHint,
 	}, s.createCard)
 
 	addTool(srv, scopes, auth.ScopeCardsWrite, &mcpsdk.Tool{
@@ -93,7 +94,8 @@ func NewMCPServer(name, version string, cardsService *Service, userID string, sc
 			"replace or remove its images and audio, and add or remove the reverse card. " +
 			"Use addReverse: true to add the reverse card, or removeReverse: true to delete it. " +
 			"Omitted fields keep their current value. Scheduling data is not " +
-			"touched. Use list_recent_cards to find the factId and see current content.",
+			"touched. Use list_recent_cards to find the factId and see current content. " +
+			skillHint,
 	}, s.editCard)
 
 	addTool(srv, scopes, auth.ScopeCardsWrite, &mcpsdk.Tool{
@@ -139,6 +141,20 @@ func NewMCPServer(name, version string, cardsService *Service, userID string, sc
 		Name:        "list_groups",
 		Description: "List all groups with their member decks. Also returns ungrouped decks separately.",
 	}, s.listGroups)
+
+	addTool(srv, scopes, auth.ScopeDecksRead, &mcpsdk.Tool{
+		Name: "get_group_skill",
+		Description: "Get a group's skill: its instructions for how cards in its decks " +
+			"should be written. Pass the deckId you are about to write to, or a groupId. " +
+			"An empty skill means there are no special instructions.",
+	}, s.getGroupSkill)
+
+	addTool(srv, scopes, auth.ScopeDecksWrite, &mcpsdk.Tool{
+		Name: "set_group_skill",
+		Description: "Write a group's skill: Markdown instructions for how cards in its " +
+			"decks should be written. Replaces the whole skill, so to amend it read it " +
+			"with get_group_skill first. Pass an empty string to remove it.",
+	}, s.setGroupSkill)
 
 	addTool(srv, scopes, auth.ScopeDecksWrite, &mcpsdk.Tool{
 		Name:        "rename_group",
@@ -213,11 +229,15 @@ func NewMCPServer(name, version string, cardsService *Service, userID string, sc
 		Description: "Create multiple flashcards in one call. All cards are filed under the " +
 			"same deck. Each item follows the same rules as create_card: a forward card is " +
 			"always made; set reverse on an item to also make a back -> front card. On " +
-			"failure the tool reports how many cards were created before the error.",
+			"failure the tool reports how many cards were created before the error. " +
+			skillHint,
 	}, s.createCards)
 
 	return srv
 }
+
+// skillHint points card-writing tools at the group skill.
+const skillHint = "Before writing to a deck, call get_group_skill with its deckId and follow the skill it returns."
 
 // addTool registers tool only when granted includes the scope it requires.
 func addTool[In, Out any](srv *mcpsdk.Server, granted auth.Scopes, required auth.Scope, tool *mcpsdk.Tool, handler mcpsdk.ToolHandlerFor[In, Out]) {
@@ -733,9 +753,10 @@ type ListGroupsInput struct{}
 
 // GroupSummary is one group with its decks in list_groups output.
 type GroupSummary struct {
-	GroupID string        `json:"groupId"`
-	Name    string        `json:"name"`
-	Decks   []DeckSummary `json:"decks"`
+	GroupID  string        `json:"groupId"`
+	Name     string        `json:"name"`
+	HasSkill bool          `json:"hasSkill" jsonschema:"Whether the group has a skill; read it with get_group_skill."`
+	Decks    []DeckSummary `json:"decks"`
 }
 
 // ListGroupsOutput is the result schema for list_groups.
@@ -762,10 +783,62 @@ func (s *mcpServer) listGroups(ctx context.Context, _ *mcpsdk.CallToolRequest, _
 		if v.Group == nil {
 			out.Ungrouped = decks
 		} else {
-			out.Groups = append(out.Groups, GroupSummary{GroupID: v.Group.ID, Name: v.Group.Name, Decks: decks})
+			out.Groups = append(out.Groups, GroupSummary{GroupID: v.Group.ID, Name: v.Group.Name, HasSkill: v.Group.Skill != "", Decks: decks})
 		}
 	}
 	return nil, out, nil
+}
+
+// GetGroupSkillInput is the argument schema for get_group_skill.
+type GetGroupSkillInput struct {
+	DeckID  string `json:"deckId,omitempty" jsonschema:"Deck whose group's skill to read. Pass this or groupId."`
+	GroupID string `json:"groupId,omitempty" jsonschema:"Group whose skill to read. Ignored when deckId is given."`
+}
+
+// GroupSkillOutput is the result schema for get_group_skill and set_group_skill.
+type GroupSkillOutput struct {
+	GroupID string `json:"groupId,omitempty"`
+	Name    string `json:"name,omitempty"`
+	Skill   string `json:"skill"`
+}
+
+func (s *mcpServer) getGroupSkill(ctx context.Context, _ *mcpsdk.CallToolRequest, in GetGroupSkillInput) (*mcpsdk.CallToolResult, GroupSkillOutput, error) {
+	groupID := strings.TrimSpace(in.GroupID)
+	if deckID := strings.TrimSpace(in.DeckID); deckID != "" {
+		d, err := s.cards.GetDeck(ctx, s.userID, deckID)
+		if err != nil {
+			return nil, GroupSkillOutput{}, fmt.Errorf("looking up deck: %w", err)
+		}
+		if d.GroupID == "" {
+			return nil, GroupSkillOutput{}, nil // ungrouped: no skill
+		}
+		groupID = d.GroupID
+	}
+	if groupID == "" {
+		return nil, GroupSkillOutput{}, fmt.Errorf("deckId or groupId is required")
+	}
+	g, err := s.cards.GetGroup(ctx, s.userID, groupID)
+	if err != nil {
+		return nil, GroupSkillOutput{}, fmt.Errorf("looking up group: %w", err)
+	}
+	return nil, GroupSkillOutput{GroupID: g.ID, Name: g.Name, Skill: g.Skill}, nil
+}
+
+// SetGroupSkillInput is the argument schema for set_group_skill.
+type SetGroupSkillInput struct {
+	GroupID string `json:"groupId" jsonschema:"Group ID. Required — use list_groups to find it."`
+	Skill   string `json:"skill" jsonschema:"Full Markdown text of the skill, at most 20000 characters. Empty removes it."`
+}
+
+func (s *mcpServer) setGroupSkill(ctx context.Context, _ *mcpsdk.CallToolRequest, in SetGroupSkillInput) (*mcpsdk.CallToolResult, GroupSkillOutput, error) {
+	if strings.TrimSpace(in.GroupID) == "" {
+		return nil, GroupSkillOutput{}, fmt.Errorf("groupId is required")
+	}
+	g, err := s.cards.SetGroupSkill(ctx, s.userID, in.GroupID, in.Skill)
+	if err != nil {
+		return nil, GroupSkillOutput{}, fmt.Errorf("setting group skill: %w", err)
+	}
+	return nil, GroupSkillOutput{GroupID: g.ID, Name: g.Name, Skill: g.Skill}, nil
 }
 
 // RenameGroupInput is the argument schema for rename_group.

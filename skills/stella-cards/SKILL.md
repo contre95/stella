@@ -13,7 +13,7 @@ trial and error.
 
 ## Data model
 
-- **Group** — optional top-level folder for decks. A deck belongs to at most one group.
+- **Group** — optional top-level folder for decks. A deck belongs to at most one group. A group may carry a *skill*: instructions for how its cards are written.
 - **Deck** — a named collection of facts (name ≤ 32 chars, description, optional cover image, optional group).
 - **Tag** — a free label a deck can carry any number of, independent of groups.
 - **Fact** — the actual content: `front` + `back` text, plus an optional image and audio file per side. One fact belongs to one deck.
@@ -77,6 +77,8 @@ caller's). Images: jpg/png/gif/webp. Audio: mp3/ogg/wav/m4a/webm/aac/flac. On
 - `list_groups()` → groups with member decks, plus ungrouped decks separately
 - `rename_group(groupId, name)`
 - `delete_group(groupId)` — member decks become ungrouped, not deleted
+- `get_group_skill(deckId?, groupId?)` → the group's instructions for writing its cards
+- `set_group_skill(groupId, skill)` — replaces the whole skill; empty removes it
 
 **Tags**
 - `create_tag(name)` → idempotent, returns the existing id if the name is already used
@@ -97,6 +99,7 @@ caller's). Images: jpg/png/gif/webp. Audio: mp3/ogg/wav/m4a/webm/aac/flac. On
 
 ## Workflow notes
 
+- Before creating or editing cards, call `get_group_skill(deckId)` and follow what it returns. Where it conflicts with another card-writing convention, the group's skill wins. An empty result means no special instructions.
 - `deckId` is always required to create a card — call `list_decks` or `create_deck` first.
 - `grade` (0–5) is optional; omit it to leave the card unseen for the normal review queue. 0 = blackout, 5 = perfect recall. Supplying it counts as a first repetition.
 - `reverse: true` only produces a back → front card when `back` is non-empty.

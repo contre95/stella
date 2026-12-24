@@ -41,8 +41,8 @@ offered only the tools its token covers.
 | `cards:read` | `list_recent_cards`, `get_card_image` |
 | `cards:write` | `create_card`, `create_cards`, `edit_card`, `move_card`, `set_deck_reverse` |
 | `cards:delete` | `delete_card` |
-| `decks:read` | `list_decks`, `list_groups`, `list_tags` |
-| `decks:write` | `create_deck`, `rename_deck`, `set_deck_group`, `create_group`, `rename_group`, `create_tag`, `rename_tag`, `tag_deck`, `untag_deck` |
+| `decks:read` | `list_decks`, `list_groups`, `list_tags`, `get_group_skill` |
+| `decks:write` | `create_deck`, `rename_deck`, `set_deck_group`, `create_group`, `rename_group`, `set_group_skill`, `create_tag`, `rename_tag`, `tag_deck`, `untag_deck` |
 | `decks:delete` | `delete_deck`, `delete_group`, `delete_tag` |
 
 The [device sync](device-sync.md) API uses the same tokens: `cards:read` to download and
@@ -52,6 +52,13 @@ The [device sync](device-sync.md) API uses the same tokens: `cards:read` to down
 
 Media fields on `create_card` and `edit_card` take http(s) URLs only; Stella downloads the
 files into its own media store.
+
+## Group skills
+
+Each group can carry its own skill: Markdown instructions on how cards in its decks should be
+written. Edit it under **Card skill** on the group page, or with `set_group_skill`. Agents read
+it with `get_group_skill`, passing the deck they are about to write to, and the card tools tell
+them to do so. It is included in group export and import.
 
 ## Agent skill
 

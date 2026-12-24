@@ -662,7 +662,7 @@ func TestToolsLimitedToScopes(t *testing.T) {
 	for _, tool := range list.Tools {
 		names = append(names, tool.Name)
 	}
-	if got := strings.Join(names, " "); got != "list_decks list_groups list_tags" {
+	if got := strings.Join(names, " "); got != "get_group_skill list_decks list_groups list_tags" {
 		t.Fatalf("tools = %q", got)
 	}
 	res, err := cs.CallTool(ctx, &mcpsdk.CallToolParams{Name: "create_deck", Arguments: map[string]any{"name": "x"}})
