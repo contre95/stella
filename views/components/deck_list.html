@@ -3,16 +3,16 @@
 <input type="hidden" id="deck-active-tag" name="tag" value="{{$activeTag}}" />
 {{if .Tags}}
   <div class="mb-5 flex flex-wrap items-center gap-2">
-    <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Tags</span>
+    <span class="label">Tags</span>
     <button
       hx-get="/decks/list"
       hx-target="#deck-list"
       hx-swap="innerHTML"
       hx-include="#deck-search"
-      class="rounded-full px-3 py-1 text-xs font-semibold transition-colors {{if not $activeTag}}bg-pink-500/15 text-pink-700 dark:text-pink-300{{else}}glass text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200{{end}}"
+      class="chip {{if not $activeTag}}chip-active{{end}}"
     >All</button>
     {{range .Tags}}
-        <span class="inline-flex items-center justify-center gap-1 rounded-full py-1 pl-2.5 pr-1.5 text-xs font-semibold glass text-gray-500 dark:text-gray-400">
+        <span class="chip {{if eq $activeTag .ID}}chip-active{{end}} !py-0 !pr-1.5">
         <button
           hx-get="/decks/list?tag={{.ID}}"
           hx-target="#deck-list"
@@ -46,11 +46,11 @@
             hx-push-url="true"
             class="text-base font-semibold text-gray-700 hover:text-pink-600 transition-colors dark:text-gray-300 dark:hover:text-pink-400"
           >{{$gv.Group.Name}}</a>
-          <div class="h-px flex-1 bg-gray-200 dark:bg-white/10"></div>
+          <div class="divider h-px flex-1"></div>
           <div class="flex items-center gap-1">
             <a
               href="/groups/{{$gv.Group.ID}}/export"
-              class="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-white/60 hover:text-gray-700 dark:hover:bg-white/10 dark:hover:text-gray-200"
+              class="icon-btn"
               title="Export group as zip"
             >
               {{template "icon-export" (dict "Class" "h-4 w-4")}}
@@ -60,7 +60,7 @@
               hx-target="#deck-list"
               hx-swap="innerHTML"
               hx-confirm="Delete group '{{$gv.Group.Name}}'? Decks will become ungrouped."
-              class="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
+              class="icon-btn icon-btn-danger"
               title="Delete group"
             >
               {{template "icon-trash" (dict "Class" "h-4 w-4")}}
@@ -80,7 +80,7 @@
           {{if $hasGroups}}
             <div class="mb-3 flex items-center gap-3">
               <h2 class="text-base font-semibold text-gray-400 dark:text-gray-500">Ungrouped</h2>
-              <div class="h-px flex-1 bg-gray-200 dark:bg-white/10"></div>
+              <div class="divider h-px flex-1"></div>
             </div>
           {{end}}
           {{template "deck-row" (dict "Decks" $gv.Decks)}}
@@ -89,23 +89,15 @@
     {{end}}
   {{end}}
 {{else}}
-  <div class="glass rounded-2xl border-dashed p-10 text-center">
-    <p class="text-sm text-gray-500 dark:text-gray-400">{{if .Query}}No decks match &ldquo;{{.Query}}&rdquo;.{{else if $activeTag}}No decks carry this tag.{{else}}No decks yet. Create one above.{{end}}</p>
+  <div class="empty">
+    <p>{{if .Query}}No decks match &ldquo;{{.Query}}&rdquo;.{{else if $activeTag}}No decks carry this tag.{{else}}No decks yet. Create one above.{{end}}</p>
   </div>
 {{end}}
 
 {{define "deck-row"}}
 {{$group := .Group}}
-<div class="deck-row-wrap relative" data-deck-row>
-  <button type="button" class="deck-nav deck-nav-prev" data-deck-prev aria-label="Scroll decks left" tabindex="-1">
-    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
-  </button>
-  <div class="deck-row flex gap-5 overflow-x-auto px-2 pt-1 pb-5">
-    {{range .Decks}}{{template "deck-card" (dict "Deck" . "Group" $group)}}{{end}}
-  </div>
-  <button type="button" class="deck-nav deck-nav-next" data-deck-next aria-label="Scroll decks right" tabindex="-1">
-    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
-  </button>
+<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+  {{range .Decks}}{{template "deck-card" (dict "Deck" . "Group" $group)}}{{end}}
 </div>
 {{end}}
 
@@ -113,139 +105,62 @@
 {{$deck := .Deck}}
 {{$group := .Group}}
 {{$groupPage := .GroupPage}}
-{{$excluded := not $deck.StudyEnabled}}
-<div class="deck-stack {{if $groupPage}}w-full{{else}}w-40 shrink-0 sm:w-44{{end}}{{if $excluded}} deck-excluded{{end}}">
-  <span class="deck-layer deck-layer-b" style="background-color:{{$deck.Color}}2b; border-color:{{$deck.Color}}45;"></span>
-  <span class="deck-layer deck-layer-a" style="background-color:{{$deck.Color}}40; border-color:{{$deck.Color}}59;"></span>
-  <div class="deck-face glass relative flex aspect-[5/7] flex-col rounded-2xl p-3">
+<div class="deck-tile surface flex flex-col overflow-hidden rounded-xl{{if not $deck.StudyEnabled}} deck-excluded{{end}}">
+  <a
+    href="/decks/{{$deck.ID}}"
+    hx-get="/decks/{{$deck.ID}}"
+    hx-target="#contenido" hx-sync="#contenido:replace"
+    hx-swap="outerHTML"
+    hx-push-url="true"
+    class="row-link flex flex-1 items-center gap-3 p-4"
+    aria-label="Open deck {{$deck.Name}}"
+  >
     {{if $deck.Image}}
-      <img src="/images/{{$deck.Image}}" alt="" class="pointer-events-none absolute inset-0 h-full w-full rounded-2xl object-cover" />
-      <span class="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-t from-black/80 via-black/55 to-black/30"></span>
+      <img src="/images/{{$deck.Image}}" alt="" class="deck-cover h-14 w-11 shrink-0 rounded-lg object-cover" />
+    {{else}}
+      <span class="deck-cover flex h-14 w-11 shrink-0 items-center justify-center rounded-lg text-lg font-semibold" style="background-color:{{$deck.Color}}30; color: var(--ink); box-shadow: inset 0 -3px 0 {{$deck.Color}};" aria-hidden="true">{{printf "%.1s" $deck.Name}}</span>
     {{end}}
+    <span class="min-w-0">
+      <span class="block truncate font-semibold">{{$deck.Name}}</span>
+      {{if $deck.Description}}
+        <span class="mt-0.5 block text-xs leading-snug text-gray-500 line-clamp-2">{{$deck.Description}}</span>
+      {{end}}
+    </span>
+  </a>
+  <div class="flex items-center justify-between border-t px-2 py-1.5" style="border-color: var(--line)">
     <a
-      href="/decks/{{$deck.ID}}"
-      hx-get="/decks/{{$deck.ID}}"
+      href="/review?decks={{$deck.ID}}"
+      hx-get="/review?decks={{$deck.ID}}"
       hx-target="#contenido" hx-sync="#contenido:replace"
       hx-swap="outerHTML"
       hx-push-url="true"
-      class="absolute inset-0 z-0 rounded-2xl"
-      aria-label="Open deck {{$deck.Name}}"
-    ></a>
-    <div class="pointer-events-none relative flex flex-1 flex-col items-center justify-center gap-1 px-2 text-center">
-      <p class="deck-title font-semibold break-words leading-snug {{if $deck.Image}}text-white{{else}}text-gray-900 dark:text-gray-100{{end}}">{{$deck.Name}}</p>
-      {{if $deck.Description}}
-        <p class="text-[11px] leading-snug line-clamp-2 {{if $deck.Image}}text-white/75{{else}}text-gray-400 dark:text-gray-500{{end}}">{{$deck.Description}}</p>
-      {{end}}
-    </div>
-    <div class="relative z-10 mt-1 flex items-center justify-center gap-2">
-      <a
-        href="/review?decks={{$deck.ID}}"
-        hx-get="/review?decks={{$deck.ID}}"
-        hx-target="#contenido" hx-sync="#contenido:replace"
-        hx-swap="outerHTML"
-        hx-push-url="true"
-        class="btn-primary rounded-lg px-2.5 py-1.5 text-xs font-semibold"
-      >Study</a>
-      <div class="flex items-center gap-0.5">
-        <button
-          hx-post="/decks/{{$deck.ID}}/toggle-study{{if $groupPage}}?source=group_page&amp;group={{$group.ID}}{{end}}"
-          hx-target="#deck-list"
-          hx-swap="innerHTML"
-          title="{{if $deck.StudyEnabled}}Exclude from global study{{else}}Include in global study{{end}}"
-          class="rounded-lg p-1 transition-colors {{if $deck.Image}}{{if $deck.StudyEnabled}}text-white/70 hover:bg-white/20 hover:text-white{{else}}text-white/30 hover:bg-white/20 hover:text-white/70{{end}}{{else}}{{if $deck.StudyEnabled}}text-gray-400 hover:bg-white/60 hover:text-gray-700 dark:hover:bg-white/10 dark:hover:text-gray-200{{else}}text-gray-300 dark:text-gray-600 hover:bg-white/60 hover:text-gray-500 dark:hover:bg-white/10 dark:hover:text-gray-400{{end}}{{end}}"
-        >
-          <svg class="h-4 w-4" fill="{{if $deck.StudyEnabled}}#F09C9D{{else}}currentColor{{end}}" viewBox="0 -32 576 576" xmlns="http://www.w3.org/2000/svg"><path d="M208 0c-29.9 0-54.7 20.5-61.8 48.2-.8 0-1.4-.2-2.2-.2-35.3 0-64 28.7-64 64 0 4.8.6 9.5 1.7 14C52.5 138 32 166.6 32 200c0 12.6 3.2 24.3 8.3 34.9C16.3 248.7 0 274.3 0 304c0 33.3 20.4 61.9 49.4 73.9-.9 4.6-1.4 9.3-1.4 14.1 0 39.8 32.2 72 72 72 4.1 0 8.1-.5 12-1.2 9.6 28.5 36.2 49.2 68 49.2 39.8 0 72-32.2 72-72V64c0-35.3-28.7-64-64-64zm368 304c0-29.7-16.3-55.3-40.3-69.1 5.2-10.6 8.3-22.3 8.3-34.9 0-33.4-20.5-62-49.7-74 1-4.5 1.7-9.2 1.7-14 0-35.3-28.7-64-64-64-.8 0-1.5.2-2.2.2C422.7 20.5 397.9 0 368 0c-35.3 0-64 28.6-64 64v376c0 39.8 32.2 72 72 72 31.8 0 58.4-20.7 68-49.2 3.9.7 7.9 1.2 12 1.2 39.8 0 72-32.2 72-72 0-4.8-.5-9.5-1.4-14.1 29-12 49.4-40.6 49.4-73.9z"/></svg>
-        </button>
-        <a
-          href="/decks/{{$deck.ID}}/export"
-          class="rounded-lg p-1 transition-colors {{if $deck.Image}}text-white/70 hover:bg-white/20 hover:text-white{{else}}text-gray-400 hover:bg-white/60 hover:text-gray-700 dark:hover:bg-white/10 dark:hover:text-gray-200{{end}}"
-          title="Export deck"
-        >
-          {{template "icon-export" (dict "Class" "h-4 w-4")}}
-        </a>
-        <button
-          hx-delete="/decks/{{$deck.ID}}{{if $groupPage}}?source=group_page&amp;group={{$group.ID}}{{end}}"
-          hx-target="#deck-list"
-          hx-swap="innerHTML"
-          hx-confirm="This will permanently delete the deck and all its cards."
-          class="rounded-lg p-1 transition-colors {{if $deck.Image}}text-white/70 hover:bg-red-500/30 hover:text-red-200{{else}}text-gray-400 hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400{{end}}"
-          title="Delete deck"
-        >
-          {{template "icon-trash" (dict "Class" "h-4 w-4")}}
-        </button>
-      </div>
+      class="rounded-lg px-2.5 py-1.5 text-sm font-semibold text-accent row-link"
+    >Study</a>
+    <div class="flex items-center">
+      <button
+        hx-post="/decks/{{$deck.ID}}/toggle-study{{if $groupPage}}?source=group_page&amp;group={{$group.ID}}{{end}}"
+        hx-target="#deck-list"
+        hx-swap="innerHTML"
+        title="{{if $deck.StudyEnabled}}Exclude from global study{{else}}Include in global study{{end}}"
+        aria-pressed="{{$deck.StudyEnabled}}"
+        class="icon-btn{{if not $deck.StudyEnabled}} opacity-40{{end}}"
+      >
+        {{template "icon-brain" (dict "Class" "h-4 w-4" "On" $deck.StudyEnabled)}}
+      </button>
+      <a href="/decks/{{$deck.ID}}/export" class="icon-btn" title="Export deck">
+        {{template "icon-export" (dict "Class" "h-4 w-4")}}
+      </a>
+      <button
+        hx-delete="/decks/{{$deck.ID}}{{if $groupPage}}?source=group_page&amp;group={{$group.ID}}{{end}}"
+        hx-target="#deck-list"
+        hx-swap="innerHTML"
+        hx-confirm="This will permanently delete the deck and all its cards."
+        class="icon-btn icon-btn-danger"
+        title="Delete deck"
+      >
+        {{template "icon-trash" (dict "Class" "h-4 w-4")}}
+      </button>
     </div>
   </div>
 </div>
 {{end}}
-
-{{define "deck-card-styles"}}
-<style>
-  .deck-row { scrollbar-width: thin; scrollbar-color: rgba(120, 120, 120, 0.35) transparent; }
-  .deck-row::-webkit-scrollbar { height: 6px; }
-  .deck-row::-webkit-scrollbar-thumb { border-radius: 9999px; background: rgba(120, 120, 120, 0.35); }
-  .deck-row::-webkit-scrollbar-track { background: transparent; }
-  .deck-nav {
-    position: absolute; top: calc(50% - 0.625rem); z-index: 20;
-    display: flex; align-items: center; justify-content: center;
-    width: 2.5rem; height: 2.5rem; border-radius: 9999px;
-    color: #374151;
-    background: rgba(255, 255, 255, 0.55);
-    border: 1px solid rgba(255, 255, 255, 0.7);
-    box-shadow: 0 6px 20px rgba(24, 16, 48, 0.16);
-    backdrop-filter: blur(14px) saturate(160%);
-    -webkit-backdrop-filter: blur(14px) saturate(160%);
-    transform: translateY(-50%);
-    opacity: 0; pointer-events: none;
-    transition: opacity 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
-  }
-  .deck-nav-prev { left: 0.25rem; }
-  .deck-nav-next { right: 0.25rem; }
-  .deck-nav.is-visible { opacity: 1; pointer-events: auto; }
-  .deck-nav.is-visible:hover { background: rgba(255, 255, 255, 0.85); color: #db2777; transform: translateY(-50%) scale(1.08); }
-  .deck-nav.is-visible:active { transform: translateY(-50%) scale(0.96); }
-  .deck-nav:focus-visible { outline: 2px solid #ec4899; outline-offset: 2px; }
-  .dark .deck-nav {
-    color: #e5e7eb;
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.14);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-  }
-  .dark .deck-nav.is-visible:hover { background: rgba(255, 255, 255, 0.16); color: #f472b6; }
-  .eink .deck-nav {
-    color: #000000; background: #ffffff; border: 1px solid #1a1a1a;
-    box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
-  }
-  .eink .deck-nav.is-visible:hover { background: #f0f0f0; color: #000000; transform: translateY(-50%); }
-  @media (hover: none) { .deck-nav { display: none; } }
-  @media (prefers-reduced-motion: reduce) {
-    .deck-nav { transition: none; }
-  }
-  .deck-stack { position: relative; }
-  .deck-layer {
-    position: absolute; inset: 0;
-    border-radius: 1rem;
-    border: 1px solid;
-    transition: transform 0.2s ease;
-  }
-  .deck-layer-a { transform: rotate(-2deg) translate(-3px, 5px); }
-  .deck-layer-b { transform: rotate(2.5deg) translate(4px, 9px); }
-  .deck-stack:hover .deck-layer-a { transform: rotate(-4deg) translate(-7px, 7px); }
-  .deck-stack:hover .deck-layer-b { transform: rotate(5deg) translate(9px, 12px); }
-  @media (prefers-reduced-motion: reduce) {
-    .deck-layer { transition: none; }
-  }
-  .deck-title { text-shadow: 0 1px 4px rgba(0,0,0,0.2); }
-  .deck-title.text-white { text-shadow: 0 2px 12px rgba(0,0,0,0.7), 0 1px 4px rgba(0,0,0,0.5); }
-  .deck-face { background: rgba(255,255,255,0.65); }
-  .dark .deck-face { background: rgba(255,255,255,0.065); }
-  /* Excluded-from-study decks: mute the cover image and the color-accent
-     layers behind the card, leaving text/controls at full contrast so the
-     deck is still readable and usable. */
-  .deck-excluded .deck-layer,
-  .deck-excluded .deck-face > img {
-    filter: grayscale(0.9) opacity(0.55);
-  }
-</style>
-{{end}}
-{{template "deck-card-styles"}}

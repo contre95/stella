@@ -29,16 +29,16 @@
                 src="/images/{{.Deck.Image}}"
                 alt=""
                 class="h-16 w-12 rounded-xl object-cover"
-                style="box-shadow:0 6px 16px -6px {{.Deck.Color}}88; transform:rotate(-4deg);"
+                
               />
             {{else}}
               <div
                 class="flex h-16 w-12 items-center justify-center rounded-xl text-xl font-bold text-white"
-                style="background:linear-gradient(135deg,{{.Deck.Color}},{{.Deck.Color}}cc); box-shadow:0 6px 16px -6px {{.Deck.Color}}88; transform:rotate(-4deg);"
+                style="background:linear-gradient(135deg,{{.Deck.Color}},{{.Deck.Color}}cc);"
                 aria-hidden="true"
               >{{printf "%.1s" .Deck.Name}}</div>
             {{end}}
-            <span class="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-black/40 opacity-0 transition-opacity group-hover:opacity-100" style="transform:rotate(-4deg);">
+            <span class="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
               <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
@@ -57,7 +57,7 @@
         </form>
         <div>
           <span id="deck-name-view" class="flex items-center gap-1.5">
-            <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">{{.Deck.Name}}</h1>
+            <h1 class="page-title">{{.Deck.Name}}</h1>
             <button
               type="button"
               _="on click add .hidden to #deck-name-view then remove .hidden from #deck-name-edit then call #deck-name-input.focus()"
@@ -80,7 +80,7 @@
                 name="name"
                 value="{{.RenameValue}}"
                 maxlength="32"
-                class="{{errClass .RenameErrors "name" "glass-input rounded-lg px-2 py-0.5 text-2xl font-bold w-36 text-gray-900 dark:text-white"}}"
+                class="{{errClass .RenameErrors "name" "input rounded-lg px-2 py-0.5 text-2xl font-bold w-36 text-gray-900 dark:text-white"}}"
               />
               <button type="submit" class="rounded p-1 text-gray-400 hover:text-green-600 transition-colors dark:hover:text-green-400" title="Save">
                 {{template "icon-check" (dict "Class" "h-4 w-4" "Stroke" "2.5")}}
@@ -121,7 +121,7 @@
                 name="description"
                 value="{{.Deck.Description}}"
                 placeholder="Add a description…"
-                class="glass-input rounded-lg px-2 py-0.5 text-sm w-64"
+                class="input rounded-lg px-2 py-0.5 text-sm w-64"
               />
               <button type="submit" class="rounded p-1 text-gray-400 hover:text-green-600 transition-colors dark:hover:text-green-400" title="Save">
                 {{template "icon-check" (dict "Class" "h-4 w-4" "Stroke" "2.5")}}
@@ -138,7 +138,7 @@
           </div>
           <div class="mt-2 flex flex-wrap items-center gap-1.5">
             {{range .DeckTags}}
-              <span class="inline-flex items-center justify-center gap-1 rounded-full py-1 pl-2.5 pr-1.5 text-xs font-semibold glass text-gray-500 dark:text-gray-400">
+              <span class="chip !py-0 !pr-1.5">
                 <span class="py-1"># {{.Name}}</span>
                 <button
                   hx-delete="/decks/{{$.Deck.ID}}/tags/{{.ID}}"
@@ -161,9 +161,9 @@
                 maxlength="32"
                 placeholder="+ tag"
                 value="{{.TagValue}}"
-                class="{{errClass .TagErrors "name" "glass-input w-24 rounded-full px-2.5 py-1 text-xs placeholder:text-gray-400 dark:placeholder:text-gray-500"}}"
+                class="{{errClass .TagErrors "name" "input w-24 rounded-full px-2.5 py-1 text-xs placeholder:text-gray-400 dark:placeholder:text-gray-500"}}"
               />
-              {{if index .TagErrors "name"}}<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{index .TagErrors "name"}}</p>{{end}}
+              {{if index .TagErrors "name"}}<p class="field-error">{{index .TagErrors "name"}}</p>{{end}}
               <datalist id="all-tags">
                 {{range .AllTags}}<option value="{{.Name}}"></option>{{end}}
               </datalist>
@@ -183,7 +183,7 @@
             <select
               name="group_id"
               _="on change call me.form.requestSubmit()"
-              class="glass-input rounded-xl px-3 py-2 text-sm"
+              class="input rounded-xl px-3 py-2 text-sm"
               title="Assign to group"
             >
               <option value="">No group</option>
@@ -198,7 +198,7 @@
           hx-target="#contenido" hx-sync="#contenido:replace"
           hx-swap="outerHTML"
           title="{{if .Deck.StudyEnabled}}Exclude from global study{{else}}Include in global study{{end}}"
-          class="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors {{if .Deck.StudyEnabled}}text-pink-600 bg-pink-500/10 hover:bg-pink-500/20 dark:text-pink-400{{else}}text-gray-400 hover:bg-white/60 dark:hover:bg-white/10 dark:hover:text-gray-200{{end}}"
+          class="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors {{if .Deck.StudyEnabled}}text-pink-600 bg-pink-500/10 hover:bg-pink-500/20 dark:text-pink-400{{else}}text-gray-500 row-link{{end}}"
         >
           <svg class="h-4 w-4" fill="{{if .Deck.StudyEnabled}}#F09C9D{{else}}currentColor{{end}}" viewBox="0 -32 576 576" xmlns="http://www.w3.org/2000/svg"><path d="M208 0c-29.9 0-54.7 20.5-61.8 48.2-.8 0-1.4-.2-2.2-.2-35.3 0-64 28.7-64 64 0 4.8.6 9.5 1.7 14C52.5 138 32 166.6 32 200c0 12.6 3.2 24.3 8.3 34.9C16.3 248.7 0 274.3 0 304c0 33.3 20.4 61.9 49.4 73.9-.9 4.6-1.4 9.3-1.4 14.1 0 39.8 32.2 72 72 72 4.1 0 8.1-.5 12-1.2 9.6 28.5 36.2 49.2 68 49.2 39.8 0 72-32.2 72-72V64c0-35.3-28.7-64-64-64zm368 304c0-29.7-16.3-55.3-40.3-69.1 5.2-10.6 8.3-22.3 8.3-34.9 0-33.4-20.5-62-49.7-74 1-4.5 1.7-9.2 1.7-14 0-35.3-28.7-64-64-64-.8 0-1.5.2-2.2.2C422.7 20.5 397.9 0 368 0c-35.3 0-64 28.6-64 64v376c0 39.8 32.2 72 72 72 31.8 0 58.4-20.7 68-49.2 3.9.7 7.9 1.2 12 1.2 39.8 0 72-32.2 72-72 0-4.8-.5-9.5-1.4-14.1 29-12 49.4-40.6 49.4-73.9z"/></svg>
           {{if .Deck.StudyEnabled}}In study{{else}}Excluded{{end}}
@@ -210,7 +210,7 @@
             hx-target="#contenido" hx-sync="#contenido:replace"
             hx-swap="outerHTML"
             hx-push-url="true"
-            class="btn-primary rounded-xl px-4 py-2 text-sm font-semibold"
+            class="btn-primary rounded-lg px-5 py-2 text-sm font-semibold"
           >Study</a>
         {{end}}
         {{if .Facts}}
@@ -221,7 +221,7 @@
                    call window.stellaToggleFlip(card)
                    wait 45ms
                  end"
-            class="rounded-lg p-2 text-gray-400 hover:bg-white/60 hover:text-gray-700 transition-colors dark:hover:bg-white/10 dark:hover:text-gray-200"
+            class="icon-btn"
             title="Flip all cards"
           >
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -235,7 +235,7 @@
             hx-target="#contenido" hx-sync="#contenido:replace"
             hx-swap="outerHTML"
             hx-confirm="Reset all cards in this deck to unseen?"
-            class="rounded-lg p-2 text-gray-400 hover:bg-amber-500/10 hover:text-amber-600 transition-colors dark:hover:text-amber-400"
+            class="icon-btn"
             title="Reset all cards to unseen"
           >
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -245,7 +245,7 @@
         {{end}}
         <a
           href="/decks/{{.Deck.ID}}/export"
-          class="rounded-lg p-2 text-gray-400 hover:bg-white/60 hover:text-gray-700 transition-colors dark:hover:bg-white/10 dark:hover:text-gray-200"
+          class="icon-btn"
           title="Export deck"
         >
           {{template "icon-export" (dict "Class" "h-4 w-4")}}
@@ -255,7 +255,7 @@
           hx-swap="none"
           hx-confirm="This will permanently delete the deck and all its cards."
           _="on htmx:afterRequest(detail) if detail.successful go to url '/decks'"
-          class="rounded-lg p-2 text-gray-400 hover:bg-red-500/10 hover:text-red-600 transition-colors dark:hover:text-red-400"
+          class="icon-btn icon-btn-danger"
           title="Delete deck"
         >
           {{template "icon-trash" (dict "Class" "h-4 w-4")}}

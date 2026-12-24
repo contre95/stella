@@ -6,7 +6,7 @@
   hx-post="/groups"
   hx-target="this"
   hx-swap="outerHTML"
-  class="glass flex flex-1 flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center"
+  class="surface flex flex-1 flex-col gap-3 rounded-xl p-4 sm:flex-row sm:items-center"
 >
   <div class="min-w-0 sm:flex-1">
     <input
@@ -14,9 +14,9 @@
       required
       placeholder="New group name"
       value="{{.Values.Name}}"
-      class="{{errClass .Errors "name" "glass-input w-full min-w-0 rounded-xl px-3 py-2 text-sm"}}"
+      class="{{errClass .Errors "name" "input w-full min-w-0 rounded-xl px-3 py-2 text-sm"}}"
     />
-    {{if index .Errors "name"}}<p class="mt-1 text-xs text-red-600 dark:text-red-400">{{index .Errors "name"}}</p>{{end}}
+    {{if index .Errors "name"}}<p class="field-error">{{index .Errors "name"}}</p>{{end}}
   </div>
   <button
     type="submit"

@@ -1,105 +1,54 @@
-<aside class="glass-nav hidden w-60 shrink-0 flex-col border-r lg:flex">
-  <!-- Logo -->
+<aside class="chrome hidden w-56 shrink-0 flex-col border-r lg:flex">
   <a
     href="/"
     hx-get="/"
     hx-target="#contenido" hx-sync="#contenido:replace"
     hx-swap="outerHTML"
     hx-push-url="true"
-    _="on click remove .nav-active from .nav-link then add .nav-active to #nav-dashboard"
     class="flex items-center gap-2.5 px-5 py-5"
   >
-    <img src="/logo.png" alt="Stella" class="h-14 w-14 rounded-xl object-contain" />
-    <div>
-      <span class="text-2xl font-bold tracking-tight bg-gradient-to-r from-pink-400 to-pink-600 bg-clip-text text-transparent">Stella</span>
-      <div hx-get="/sidebar-stats" hx-trigger="load" hx-target="this" hx-swap="innerHTML" hx-push-url="false"></div>
-    </div>
+    <img src="/logo.png" alt="" class="h-9 w-9 object-contain" />
+    <span class="text-lg font-semibold tracking-tight">Stella</span>
   </a>
 
-  <!-- Nav -->
-  <nav class="flex-1 px-3 py-4 space-y-1">
-    <a
-      id="nav-dashboard"
-      href="/"
-      hx-get="/"
-      hx-target="#contenido" hx-sync="#contenido:replace"
-      hx-swap="outerHTML"
-      hx-push-url="true"
-      _="on click remove .nav-active from .nav-link then add .nav-active to me"
-      class="nav-link {{if eq .Section "dashboard"}}nav-active{{end}} flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-600 hover:bg-white/60 hover:text-gray-900 transition-colors dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-100"
-    >
-      <img src="/icons/dash.svg" alt="" class="nav-icon h-5 w-5 shrink-0" />
-      Dashboard
-    </a>
-    <a
-      href="/review/pick"
-      hx-get="/review/pick"
-      hx-target="#contenido" hx-sync="#contenido:replace"
-      hx-swap="outerHTML"
-      hx-push-url="true"
-      _="on click remove .nav-active from .nav-link then add .nav-active to me"
-      class="nav-link {{if or (eq .Section "review") (eq .Section "review_done") (eq .Section "study_pick")}}nav-active{{end}} flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-600 hover:bg-white/60 hover:text-gray-900 transition-colors dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-100"
-    >
-      <img src="/icons/study.svg" alt="" class="nav-icon h-5 w-5 shrink-0" />
-      Study
-    </a>
-    <a
-      href="/decks"
-      hx-get="/decks"
-      hx-target="#contenido" hx-sync="#contenido:replace"
-      hx-swap="outerHTML"
-      hx-push-url="true"
-      _="on click remove .nav-active from .nav-link then add .nav-active to me"
-      class="nav-link {{if eq .Section "decks"}}nav-active{{end}} flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-600 hover:bg-white/60 hover:text-gray-900 transition-colors dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-100"
-    >
-      <img src="/icons/decks.svg" alt="" class="nav-icon h-5 w-5 shrink-0" />
-      Decks
-    </a>
-    <a
-      href="/cards"
-      hx-get="/cards"
-      hx-target="#contenido" hx-sync="#contenido:replace"
-      hx-swap="outerHTML"
-      hx-push-url="true"
-      _="on click remove .nav-active from .nav-link then add .nav-active to me"
-      class="nav-link {{if eq .Section "cards"}}nav-active{{end}} flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-600 hover:bg-white/60 hover:text-gray-900 transition-colors dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-100"
-    >
-      <img src="/icons/cards.svg" alt="" class="nav-icon h-5 w-5 shrink-0" />
-      Cards
-    </a>
-    <a
-      href="/settings/tokens"
-      hx-get="/settings/tokens"
-      hx-target="#contenido" hx-sync="#contenido:replace"
-      hx-swap="outerHTML"
-      hx-push-url="true"
-      _="on click remove .nav-active from .nav-link then add .nav-active to me"
-      class="nav-link {{if eq .Section "tokens"}}nav-active{{end}} flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-600 hover:bg-white/60 hover:text-gray-900 transition-colors dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-100"
-    >
-      <svg class="nav-icon h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-      </svg>
-      Settings
-    </a>
-    <a
-      href="/about"
-      hx-get="/about"
-      hx-target="#contenido" hx-sync="#contenido:replace"
-      hx-swap="outerHTML"
-      hx-push-url="true"
-      _="on click remove .nav-active from .nav-link then add .nav-active to me"
-      class="nav-link {{if eq .Section "about"}}nav-active{{end}} flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-600 hover:bg-white/60 hover:text-gray-900 transition-colors dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-gray-100"
-    >
-      <svg class="nav-icon h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-      About
-    </a>
+  <nav class="flex-1 space-y-0.5 px-3">
+    {{template "nav_item" (dict "Href" "/" "Label" "Today" "Icon" "home" "Active" (eq .Section "dashboard"))}}
+    {{template "nav_item" (dict "Href" "/review/pick" "Label" "Study" "Icon" "study" "Active" (or (eq .Section "review") (eq .Section "review_done") (eq .Section "study_pick")))}}
+    {{template "nav_item" (dict "Href" "/decks" "Label" "Decks" "Icon" "decks" "Active" (eq .Section "decks"))}}
+    {{template "nav_item" (dict "Href" "/cards" "Label" "Cards" "Icon" "cards" "Active" (eq .Section "cards"))}}
+    <div class="my-3 border-t" style="border-color: var(--line)"></div>
+    {{template "nav_item" (dict "Href" "/settings/tokens" "Label" "Settings" "Icon" "settings" "Active" (eq .Section "tokens"))}}
+    {{template "nav_item" (dict "Href" "/about" "Label" "About" "Icon" "about" "Active" (eq .Section "about"))}}
   </nav>
 
-  <a href="https://github.com/contre95/stella" target="_blank" rel="noopener" class="px-5 py-4 text-xs text-center text-gradient hover:opacity-80 transition-opacity">{{ .Version }}</a>
+  <div class="space-y-2 border-t px-4 py-3" style="border-color: var(--line)">
+    {{if .MultiUser}}
+      <div class="flex items-center justify-between gap-2">
+        <span class="min-w-0 truncate text-sm font-medium" title="{{.UserEmail}}">{{.UserName}}</span>
+        {{template "logout_link"}}
+      </div>
+    {{end}}
+    <div class="flex items-center justify-between gap-2">
+      <div hx-get="/sidebar-stats" hx-trigger="load" hx-target="this" hx-swap="innerHTML" hx-push-url="false"></div>
+      {{template "theme_toggle"}}
+    </div>
+    <a href="https://github.com/contre95/stella" target="_blank" rel="noopener" class="block text-xs text-gray-500 hover:underline">{{ .Version }}</a>
+  </div>
 </aside>
+
+{{define "nav_item"}}
+<a
+  href="{{.Href}}"
+  hx-get="{{.Href}}"
+  hx-target="#contenido" hx-sync="#contenido:replace"
+  hx-swap="outerHTML"
+  hx-push-url="true"
+  class="nav-link {{if .Active}}nav-active{{end}} flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium"
+>
+  {{template "nav_icon" .Icon}}
+  {{.Label}}
+</a>
+{{end}}
 
 <script>
   function updateNavActive() {

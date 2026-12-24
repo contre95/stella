@@ -5,7 +5,7 @@
 >
   <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" _="on click remove #card-preview-modal"></div>
 
-  <div id="pv-panel" class="glass-strong relative flex w-full max-w-md flex-col rounded-2xl p-4" style="height: min(640px, 85vh);">
+  <div id="pv-panel" class="surface-raised relative flex w-full max-w-md flex-col rounded-xl p-4" style="height: min(640px, 85vh);">
     <button
       type="button"
       title="Fullscreen"
@@ -37,12 +37,12 @@
       <div id="pv-flip-card" class="absolute inset-0 cursor-pointer">
 
         <!-- Front face (question) -->
-        <div id="pv-card-front" class="absolute inset-0 flex flex-col items-center justify-center text-center overflow-hidden rounded-2xl glass-strong" style="transition: opacity 0.32s ease;">
+        <div id="pv-card-front" class="absolute inset-0 flex flex-col items-center justify-center text-center overflow-hidden rounded-xl surface-raised" style="transition: opacity 0.32s ease;">
           {{if .Fact.ImageFront}}
           <img src="/images/{{.Fact.ImageFront}}" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover blur-3xl scale-110" />
-          <div class="pointer-events-none absolute inset-0 bg-white/60 dark:bg-[#17161e]/70"></div>
+          <div class="face-scrim pointer-events-none absolute inset-0"></div>
           {{end}}
-          <span class="absolute top-4 left-1/2 -translate-x-1/2 z-10 text-xs font-semibold uppercase tracking-widest text-pink-500/80 dark:text-pink-300/70">Question</span>
+          <span class="absolute top-4 left-1/2 -translate-x-1/2 z-10 text-xs font-medium text-gray-500">Question</span>
           {{if .Fact.ImageFront}}
           <a
             href="/images/{{.Fact.ImageFront}}"
@@ -94,12 +94,12 @@
         </div>
 
         <!-- Back face (answer) -->
-        <div id="pv-card-back" class="absolute inset-0 flex flex-col items-center justify-center text-center overflow-hidden rounded-2xl glass-strong" style="display: none; opacity: 0; pointer-events: none;">
+        <div id="pv-card-back" class="absolute inset-0 flex flex-col items-center justify-center text-center overflow-hidden rounded-xl surface-raised" style="display: none; opacity: 0; pointer-events: none;">
           {{if .Fact.ImageBack}}
           <img src="/images/{{.Fact.ImageBack}}" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover blur-3xl scale-110" />
-          <div class="pointer-events-none absolute inset-0 bg-white/60 dark:bg-[#17161e]/70"></div>
+          <div class="face-scrim pointer-events-none absolute inset-0"></div>
           {{end}}
-          <span class="absolute top-4 left-1/2 -translate-x-1/2 z-10 text-xs font-semibold uppercase tracking-widest text-emerald-500/80 dark:text-emerald-300/70">Answer</span>
+          <span class="absolute top-4 left-1/2 -translate-x-1/2 z-10 text-xs font-medium text-gray-500">Answer</span>
           {{if .Fact.ImageBack}}
           <a
             href="/images/{{.Fact.ImageBack}}"
@@ -118,7 +118,7 @@
                 <img src="/images/{{.Fact.ImageBack}}" alt="" class="max-h-[45vh] w-auto max-w-full rounded-lg object-contain pointer-events-none" />
               </div>
               {{end}}
-              <div class="md-content w-full text-justify text-xl font-medium leading-relaxed text-gray-900 dark:text-white sm:text-2xl"
+              <div class="md-content w-full text-justify [text-align-last:center] text-xl font-medium leading-relaxed text-gray-900 dark:text-white sm:text-2xl"
                  _="on load
                       set L to my textContent.trim().length
                       if L <= 3

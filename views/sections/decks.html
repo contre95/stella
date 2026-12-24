@@ -1,22 +1,12 @@
 <div id="contenido">
-  <div class="mb-6">
-    <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Decks</h1>
-    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Organise your cards into named decks, groups, and tags.</p>
-  </div>
-
-  <details class="collapse-panel rounded-2xl">
-    <summary
-      class="glass flex cursor-pointer select-none items-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-semibold text-gray-700 transition-colors hover:text-pink-600 dark:text-gray-200 dark:hover:text-pink-400"
-    >
-      <svg
-        class="collapse-panel-icon h-4 w-4 shrink-0 text-pink-500"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        stroke-width="2.5"
-      >
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-      </svg>
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Decks</h1>
+      <p class="page-sub">Organise your cards into named decks, groups, and tags.</p>
+    </div>
+    <details class="collapse-panel">
+    <summary class="btn-primary flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold">
+      <svg class="collapse-panel-icon h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
       New
     </summary>
     <div class="mt-3 flex flex-col gap-3">
@@ -36,7 +26,7 @@
           hx-swap="innerHTML"
           hx-encoding="multipart/form-data"
           _="on htmx:afterRequest call me.reset()"
-          class="glass flex flex-1 flex-col gap-2 rounded-2xl px-4 pt-4 pb-1"
+          class="surface flex flex-1 flex-col gap-2 rounded-xl px-4 pt-4 pb-1"
         >
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
             <input
@@ -45,7 +35,7 @@
               name="file"
               accept=".zip,.json"
               required
-              class="glass-input min-w-0 rounded-xl px-3 py-1.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-gray-500/15 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-gray-600 hover:file:bg-gray-500/25 dark:file:text-gray-300 sm:flex-1"
+              class="input min-w-0 rounded-xl px-3 py-1.5 text-sm  sm:flex-1"
             />
             <button
               type="submit"
@@ -122,15 +112,16 @@
         </form>
       </div>
     </div>
-  </details>
+    </details>
+  </div>
 
-  <div class="mt-5 mb-3">
+  <div class="mb-4">
     <input
       id="deck-search"
       type="search"
       name="q"
       placeholder="Search decks…"
-      class="glass-input w-full rounded-xl px-3 py-2 text-sm"
+      class="input w-full rounded-xl px-3 py-2 text-sm"
       hx-get="/decks/list"
       hx-trigger="input changed delay:300ms"
       hx-target="#deck-list"

@@ -2,26 +2,139 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Design tokens ──────────────────────────────────────────────
+   Every surface, line and text colour comes from here, so a theme is
+   just another set of values. */
+:root {
+  --bg: #f6f5f7;
+  --surface: #ffffff;
+  --surface-2: #f4f3f6;
+  --line: #e6e4ea;
+  --line-strong: #d3d0da;
+  --ink: #17151c;
+  --muted: #625f6b;
+  --accent: #d1246c;
+  --accent-hover: #b51c5c;
+  --accent-soft: rgba(209, 36, 108, 0.09);
+  --shadow: 0 1px 2px rgba(23, 21, 28, 0.05);
+  --shadow-lg: 0 12px 40px rgba(23, 21, 28, 0.14);
+  color-scheme: light;
+}
+.dark {
+  --bg: #0e0e11;
+  --surface: #17171b;
+  --surface-2: #202026;
+  --line: #2a2a31;
+  --line-strong: #3b3b45;
+  --ink: #f2f1f5;
+  --muted: #a3a0ad;
+  --accent: #d92f76;
+  --accent-hover: #e8468a;
+  --accent-soft: rgba(244, 114, 182, 0.14);
+  --shadow: none;
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+.eink {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f0f0f0;
+  --line: #1a1a1a;
+  --line-strong: #000000;
+  --ink: #000000;
+  --muted: #333333;
+  --accent: #000000;
+  --accent-hover: #222222;
+  --accent-soft: #e8e8e8;
+  --shadow: none;
+  --shadow-lg: none;
+}
+
 *, *::before, *::after { -webkit-tap-highlight-color: transparent; }
 html { touch-action: manipulation; }
 body {
   overscroll-behavior-y: contain;
-  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Inter", "Noto Sans JP", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
 }
-.pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+#contenido { width: 100%; max-width: 64rem; margin-inline: auto; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* ── Fluid review-card text ────────────────────────────────────
-   Scales continuously with the card's own rendered width (a container
-   query unit) instead of jumping at fixed viewport breakpoints, and
-   instead of the viewport so it doesn't shift when the sidebar shows/hides
-   at the lg breakpoint. The per-length em multipliers set inline by
-   review_card.html's hyperscript still apply on top of this. */
-#card-front, #card-back { container-type: inline-size; }
-#face-content-front, #face-content-back {
-  font-size: clamp(1.25rem, 0.4rem + 3.5cqw, 4rem);
+@layer components {
+  /* Surfaces */
+  .surface { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .surface-raised { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-lg); }
+  .chrome { background: var(--surface); border-color: var(--line); }
+
+  /* Type */
+  .page-head { @apply mb-6 flex flex-wrap items-center justify-between gap-3; }
+  .page-title { @apply text-2xl font-semibold tracking-tight; color: var(--ink); }
+  .page-sub { @apply mt-1 text-sm; color: var(--muted); }
+  .section-title { @apply text-sm font-semibold; color: var(--ink); }
+  .label { @apply text-xs font-medium; color: var(--muted); }
+  .field-error { @apply mt-1 text-xs text-red-600 dark:text-red-400; }
+
+  /* Inputs */
+  .input {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .input::placeholder { color: var(--muted); opacity: .7; }
+  input.input:focus, select.input:focus, textarea.input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  input[type="file"]::file-selector-button {
+    margin-right: .75rem; border: 0; border-radius: .375rem; padding: .25rem .625rem;
+    font-size: .75rem; font-weight: 600; cursor: pointer;
+    background: var(--surface-2); color: var(--ink);
+  }
+  input[type="checkbox"] { accent-color: var(--accent); }
+
+  /* Buttons */
+  .btn-primary { background: var(--accent); color: #fff; border: 1px solid transparent; transition: background .15s ease; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-ghost { background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink); transition: background .15s ease; }
+  .btn-ghost:hover { background: var(--surface-2); }
+  .icon-btn { @apply inline-flex shrink-0 items-center justify-center rounded-lg p-2 transition-colors; color: var(--muted); }
+  .icon-btn:hover { background: var(--surface-2); color: var(--ink); }
+  .icon-btn-danger:hover { background: rgba(239, 68, 68, .12); color: #dc2626; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
+  .chip-active { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+  .dark .chip-active { color: #f9a8d4; }
+  .empty { @apply rounded-xl p-10 text-center text-sm; border: 1px dashed var(--line-strong); color: var(--muted); }
+  .divider { background: var(--line); }
+  .row-link { @apply transition-colors; }
+  .row-link:hover { background: var(--surface-2); }
+  .text-accent { color: var(--accent); }
+  .dark .text-accent { color: #f472b6; }
 }
+
+/* ── Disclosure panels (create / import forms) ──────────────── */
+.collapse-panel > summary { list-style: none; cursor: pointer; user-select: none; }
+.collapse-panel > summary::-webkit-details-marker { display: none; }
+.collapse-panel-icon { transition: transform .2s ease; }
+.collapse-panel[open] > summary .collapse-panel-icon { transform: rotate(45deg); }
+/* In a page header the summary sits beside the title; opened, the panel
+   takes its own full row underneath. */
+.page-head > .collapse-panel[open] { flex-basis: 100%; }
+.page-head > .collapse-panel[open] > summary { width: max-content; margin-left: auto; }
+
+/* ── Navigation ─────────────────────────────────────────────── */
+.nav-link { color: var(--muted); transition: background .15s ease, color .15s ease; }
+.nav-link:hover { color: var(--ink); }
+aside .nav-link:hover { background: var(--surface-2); }
+.nav-link.nav-active { color: var(--accent); font-weight: 600; }
+.dark .nav-link.nav-active { color: #f472b6; }
+aside .nav-link.nav-active { background: var(--accent-soft); }
+.eink aside .nav-link.nav-active { box-shadow: inset 0 0 0 1px #000; }
+.eink #mobile-nav .nav-active { text-decoration: underline; text-underline-offset: 4px; }
 
 /* ── Rendered fact markdown ─────────────────────────────────── */
 /* Sizes in em so headings scale with the card's base text size.
@@ -91,159 +204,6 @@ body {
 .eink .md-content pre { background: rgba(0, 0, 0, 0.05); }
 .eink .md-content blockquote { border-left-color: #1a1a1a; }
 
-/* ── Fixed gradient backdrop that the glass surfaces sample ── */
-.app-bg {
-  position: fixed;
-  inset: 0;
-  z-index: -10;
-  background-color: #d6cce6;
-  background-image:
-    radial-gradient(46rem 46rem at 12% -8%, rgba(236, 72, 153, 0.18), transparent 60%),
-    radial-gradient(42rem 42rem at 100% 2%, rgba(139, 92, 246, 0.14), transparent 55%),
-    radial-gradient(40rem 40rem at 50% 120%, rgba(244, 114, 182, 0.14), transparent 60%);
-}
-.dark .app-bg {
-  background-color: #000000;
-  background-image:
-    radial-gradient(46rem 46rem at 12% -8%, rgba(236, 72, 153, 0.12), transparent 60%),
-    radial-gradient(42rem 42rem at 100% 2%, rgba(124, 58, 237, 0.16), transparent 55%),
-    radial-gradient(40rem 40rem at 50% 120%, rgba(219, 39, 119, 0.10), transparent 60%);
-}
-
-/* ── Glass surfaces ─────────────────────────────────────────── */
-.glass {
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 8px 32px rgba(24, 16, 48, 0.08);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-}
-.dark .glass {
-  background: rgba(255, 255, 255, 0.045);
-  border-color: rgba(255, 255, 255, 0.09);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-}
-
-/* More opaque glass for surfaces that carry a lot of text */
-.glass-strong {
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 16px 48px rgba(24, 16, 48, 0.14);
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-}
-.dark .glass-strong {
-  background: rgba(23, 22, 30, 0.78);
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
-}
-
-/* Nav chrome — sidebar, top bar, mobile bar */
-.glass-nav {
-  background: rgba(255, 255, 255, 0.6);
-  border-color: rgba(255, 255, 255, 0.5);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-}
-.dark .glass-nav {
-  background: rgba(11, 11, 16, 0.62);
-  border-color: rgba(255, 255, 255, 0.07);
-}
-
-/* ── Inputs ─────────────────────────────────────────────────── */
-.glass-input {
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(17, 24, 39, 0.1);
-  color: #111827;
-  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
-}
-.glass-input::placeholder { color: rgba(107, 114, 128, 0.75); }
-.dark .glass-input {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.1);
-  color: #f3f4f6;
-}
-.dark .glass-input::placeholder { color: rgba(156, 163, 175, 0.5); }
-input.glass-input:focus,
-select.glass-input:focus,
-textarea.glass-input:focus {
-  outline: none;
-  border-color: #ec4899;
-  box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.16);
-}
-
-/* ── Buttons ────────────────────────────────────────────────── */
-.btn-primary {
-  background-image: linear-gradient(135deg, #f472b6 0%, #db2777 55%, #be185d 100%);
-  color: #fff;
-  box-shadow: 0 10px 24px -8px rgba(219, 39, 119, 0.6);
-  transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
-}
-.btn-primary:hover {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
-  box-shadow: 0 14px 30px -8px rgba(219, 39, 119, 0.7);
-}
-.btn-primary:active { transform: translateY(0); filter: brightness(0.98); }
-
-.btn-ghost {
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(17, 24, 39, 0.1);
-  color: #374151;
-  transition: background .15s ease, transform .15s ease, border-color .15s ease;
-}
-.btn-ghost:hover { background: rgba(255, 255, 255, 0.85); transform: translateY(-1px); }
-.dark .btn-ghost {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #e5e7eb;
-}
-.dark .btn-ghost:hover { background: rgba(255, 255, 255, 0.1); }
-
-/* ── Collapsible panels (create/import forms) ────────────────── */
-.collapse-panel > summary { list-style: none; }
-.collapse-panel > summary::-webkit-details-marker { display: none; }
-.collapse-panel-icon { transition: transform .2s ease; }
-.collapse-panel[open] .collapse-panel-icon { transform: rotate(45deg); }
-@media (prefers-reduced-motion: reduce) {
-  .collapse-panel-icon { transition: none; }
-}
-
-/* ── Blur/fade behind the face label & bottom action bar while scrolled
-   card content passes underneath. Sits between the content (z-10) and the
-   label/buttons (z-20); mask-image tapers the blur from full strength at
-   the card edge to none a bit further in. */
-.face-fade {
-  z-index: 15;
-  pointer-events: none;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-.face-fade-top {
-  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
-  mask-image: linear-gradient(to bottom, #000 40%, transparent);
-}
-.face-fade-bottom {
-  -webkit-mask-image: linear-gradient(to top, #000 40%, transparent);
-  mask-image: linear-gradient(to top, #000 40%, transparent);
-}
-.eink .face-fade { backdrop-filter: none; -webkit-backdrop-filter: none; }
-
-/* ── Swipeable rows ────────────────────────────────────────── */
-.swipe-row { position: relative; overflow: hidden; }
-.swipe-actions { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; z-index: 0; }
-.swipe-actions.left { left: 0; }
-.swipe-actions.right { right: 0; }
-.swipe-content { position: relative; z-index: 1; transition: transform 0.2s ease; }
-.swipe-btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 72px; height: 100%; padding: 0 12px;
-  font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
-  border: none; cursor: pointer;
-}
-.swipe-btn-del { background: #ef4444; color: #fff; }
-.swipe-btn-reset { background: #f59e0b; color: #fff; }
-
 /* ── Card audio player buttons ─────────────────────────────── */
 /* Round chip: inner disc matches the opaque card face; outer ring doubles as progress */
 .audio-chip {
@@ -258,14 +218,14 @@ textarea.glass-input:focus {
   cursor: pointer;
   color: #db2777;
   background:
-    radial-gradient(closest-side, #fdfcff 74%, transparent 75% 100%),
+    radial-gradient(closest-side, var(--surface) 74%, transparent 75% 100%),
     conic-gradient(#ec4899 var(--p), rgba(236, 72, 153, 0.22) var(--p));
   transition: transform 0.15s ease;
 }
 .dark .audio-chip {
   color: #f472b6;
   background:
-    radial-gradient(closest-side, #191822 74%, transparent 75% 100%),
+    radial-gradient(closest-side, var(--surface) 74%, transparent 75% 100%),
     conic-gradient(#f472b6 var(--p), rgba(244, 114, 182, 0.22) var(--p));
 }
 .audio-chip:hover { transform: scale(1.08); }
@@ -274,24 +234,6 @@ textarea.glass-input:focus {
 .audio-chip .ac-pause { display: none; }
 .audio-chip.playing .ac-play { display: none; }
 .audio-chip.playing .ac-pause { display: block; margin-left: 0; }
-
-/* ── Dashboard group pie charts ───────────────────────────────── */
-/* Each wedge is its own SVG <circle> stroke segment (see mini_pie_body in
-   dashboard.html), so it can pop outward from the shared center on hover —
-   a real per-slice highlight, no JS. transform-origin uses the donut's own
-   18,18 user-space coordinate (the viewBox center), not a CSS percentage. */
-.pie-slice {
-  transform-origin: 18px 18px;
-  transition: transform 0.15s ease, filter 0.15s ease, stroke-width 0.15s ease;
-}
-.pie-slice:hover {
-  transform: scale(1.08);
-  filter: brightness(1.12);
-  stroke-width: 5;
-}
-@media (prefers-reduced-motion: reduce) {
-  .pie-slice { transition: none; }
-}
 
 /* Read-aloud button: sits inline in running text at whatever font size
    .md-content happens to render at, so it's sized in em rather than the
@@ -376,21 +318,10 @@ textarea.glass-input:focus {
   gap: 0.75rem;
   padding: 0.45rem 1rem 0.45rem 0.45rem;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  box-shadow: 0 10px 30px -12px rgba(219, 39, 119, 0.35);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  transition: box-shadow 0.2s ease;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
 }
-.dark .review-player {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
-}
-.review-player.playing {
-  box-shadow: 0 10px 34px -10px rgba(219, 39, 119, 0.55), inset 0 0 0 1px rgba(236, 72, 153, 0.25);
-}
+.review-player.playing { border-color: var(--accent); }
 .rp-btn {
   position: relative;
   display: flex;
@@ -403,8 +334,8 @@ textarea.glass-input:focus {
   border-radius: 9999px;
   cursor: pointer;
   color: #fff;
-  background: linear-gradient(135deg, #f472b6 0%, #db2777 55%, #be185d 100%);
-  box-shadow: 0 6px 16px -4px rgba(219, 39, 119, 0.55);
+  background: var(--accent);
+  
   transition: transform 0.15s ease;
 }
 .rp-btn:hover { transform: scale(1.06); }
@@ -475,18 +406,111 @@ textarea.glass-input:focus {
   .review-player.playing .rp-btn::after { animation: none; opacity: 0.5; }
 }
 
-/* ── Teleprompter badge ────────────────────────────────────── */
-.deck-badge {
-  overflow: hidden; white-space: nowrap; display: inline-block; max-width: 100%;
-  vertical-align: middle;
+/* ── Review card ────────────────────────────────────────────── */
+.face-fade { z-index: 15; pointer-events: none; }
+.face-fade-top { background: linear-gradient(to bottom, var(--surface) 35%, transparent); }
+.face-fade-bottom { background: linear-gradient(to top, var(--surface) 35%, transparent); }
+.face-scrim { background: var(--surface); opacity: .72; }
+.grade-btn {
+  min-height: 62px; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  box-shadow: inset 0 -3px 0 var(--grade);
+  transition: background .15s ease, border-color .15s ease;
 }
-.deck-badge-inner {
-  display: inline-block; padding-right: 0;
+.grade-btn:hover { border-color: var(--grade); background: var(--surface-2); }
+.grade-num { color: var(--grade); }
+
+/* ── Swipeable rows ────────────────────────────────────────── */
+.swipe-row { position: relative; overflow: hidden; }
+.swipe-actions { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; z-index: 0; }
+.swipe-actions.left { left: 0; }
+.swipe-actions.right { right: 0; }
+.swipe-content { position: relative; z-index: 1; transition: transform 0.2s ease; background: var(--surface); }
+.swipe-content:hover { background: var(--surface-2); }
+.swipe-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 72px; height: 100%; padding: 0 12px;
+  font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  border: none; cursor: pointer;
 }
+.swipe-btn-del { background: #ef4444; color: #fff; }
+.swipe-btn-reset { background: #f59e0b; color: #fff; }
+
+/* ── Media indicators (card list and card tiles) ───────────── */
+.ind {
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px; padding: 2px 5px; font-size: 10px; font-weight: 700; line-height: 1;
+  color: var(--muted); background: var(--surface-2); opacity: .45;
+}
+.ind svg { width: 10px; height: 10px; stroke: currentColor; }
+.ind-img, .ind-aud, .ind-rev { opacity: 1; }
+.ind-img { color: #a16207; background: rgba(234, 179, 8, 0.14); }
+.ind-aud { color: #2563eb; background: rgba(59, 130, 246, 0.12); }
+.ind-rev { color: #7c3aed; background: rgba(124, 58, 237, 0.12); }
+.dark .ind-img { color: #facc15; }
+.dark .ind-aud { color: #60a5fa; }
+.dark .ind-rev { color: #a78bfa; }
+.eink .ind-img, .eink .ind-aud, .eink .ind-rev { color: #000; background: #e8e8e8; }
+
+/* ── Deck tiles ─────────────────────────────────────────────── */
+.deck-tile { position: relative; transition: border-color .15s ease, box-shadow .15s ease; }
+.deck-tile:hover { border-color: var(--line-strong); box-shadow: var(--shadow-lg); }
+.deck-excluded .deck-cover { filter: grayscale(1) opacity(.5); }
+
+/* ── Flip cards (deck page) ─────────────────────────────────── */
+.fact-card { position: relative; perspective: 1200px; cursor: pointer; }
+.fact-card:focus-visible { outline-offset: 3px; border-radius: .75rem; }
+.fact-card-inner {
+  position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.fact-card.is-flipped .fact-card-inner { transform: rotateY(180deg); }
+.fact-face {
+  position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  /* Opaque faces: translucency bleeds the other side through during the flip */
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
+}
+.fact-card:hover .fact-face { border-color: var(--line-strong); }
+.fact-face-back { transform: rotateY(180deg); }
+.fact-scroll-wrap { scrollbar-width: thin; }
+.fact-face-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  pointer-events: none; filter: grayscale(1); opacity: 0.1;
+}
+.fact-pip { position: absolute; top: 0.625rem; left: 0.625rem; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+.fact-pip i { display: block; width: 6px; height: 6px; border-radius: 999px; background: var(--accent); }
+.fact-pip i.unseen { background: #9ca3af; }
+.fact-pip i.learning { background: #f59e0b; }
+.fact-pip-br { top: auto; left: auto; bottom: 0.625rem; right: 0.625rem; }
+.fact-indicators { position: absolute; top: 0.45rem; right: 0.45rem; display: flex; gap: 3px; pointer-events: none; }
+
+/* ── Study activity heatmap ─────────────────────────────────── */
+.heat { width: 11px; height: 11px; border-radius: 2px; }
+.heat-col { width: 11px; white-space: nowrap; }
+.heat-empty { background: transparent !important; }
+.heat-today { box-shadow: 0 0 0 2px var(--accent); }
+.heat-l0 { background: var(--surface-2); }
+.heat-l1 { background: #fbcfe8; }
+.heat-l2 { background: #f472b6; }
+.heat-l3 { background: #db2777; }
+.heat-l4 { background: #9d174d; }
+.dark .heat-l1 { background: #6b1a41; }
+.dark .heat-l2 { background: #9d2560; }
+.dark .heat-l3 { background: #db2777; }
+.dark .heat-l4 { background: #f472b6; }
+
+/* ── Dashboard group pie charts ───────────────────────────────── */
+/* transform-origin uses the donut's own 18,18 user-space coordinate
+   (the viewBox center), not a CSS percentage. */
+.pie-slice { transform-origin: 18px 18px; transition: transform 0.15s ease, filter 0.15s ease; }
+.pie-slice:hover { transform: scale(1.06); filter: brightness(1.12); }
+
+/* ── Deck badge (scrolls long names on hover) ───────────────── */
+.deck-badge { overflow: hidden; white-space: nowrap; display: inline-block; max-width: 100%; vertical-align: middle; }
+.deck-badge-inner { display: inline-block; padding-right: 0; }
 .deck-badge:hover .deck-badge-inner,
-.deck-badge:focus .deck-badge-inner {
-  animation: tp-scroll 2.5s linear infinite;
-}
+.deck-badge:focus .deck-badge-inner { animation: tp-scroll 2.5s linear infinite; }
 @keyframes tp-scroll {
   0%   { transform: translateX(0); }
   40%  { transform: translateX(calc(-100% + 10ch)); }
@@ -494,361 +518,65 @@ textarea.glass-input:focus {
   100% { transform: translateX(0); }
 }
 
-.lift { transition: transform .18s ease, box-shadow .18s ease; }
-.lift:hover { transform: translateY(-3px); }
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 
-.text-gradient {
-  background: linear-gradient(120deg, #f472b6, #db2777);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Thin, unobtrusive scrollbars */
-* { scrollbar-width: thin; scrollbar-color: rgba(219, 39, 119, 0.35) transparent; }
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: rgba(219, 39, 119, 0.3); border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(219, 39, 119, 0.5); }
-
-/* ── Nav active state ───────────────────────────────────────── */
-aside .nav-link.nav-active {
-  background-image: linear-gradient(to right, rgba(236,72,153,.15), rgba(236,72,153,.05));
-  color: #be185d;
-  box-shadow: inset 0 0 0 1px rgba(236,72,153,.2);
-  font-weight: 600;
-}
-.dark aside .nav-link.nav-active {
-  background-image: linear-gradient(to right, rgba(236,72,153,.20), rgba(236,72,153,.05));
-  color: #f9a8d4;
-  box-shadow: inset 0 0 0 1px rgba(244,114,182,.2);
-}
-nav .nav-link.nav-active { color: #db2777; font-weight: 600; }
-.dark nav .nav-link.nav-active { color: #f472b6; }
-
-/* ── Nav icons ──────────────────────────────────────────────── */
-/* Full-color illustrated icons: muted while idle, colorful on hover/active */
-.nav-icon {
-  filter: grayscale(1) opacity(0.55);
-  transition: filter .2s ease, transform .2s ease;
-}
-.dark .nav-icon { filter: grayscale(1) invert(0.15) opacity(0.6); }
-.nav-link:hover .nav-icon { filter: none; }
-.nav-link.nav-active .nav-icon {
-  filter: drop-shadow(0 1px 3px rgba(236, 72, 153, 0.4));
-  transform: scale(1.12);
-}
-
-/* ── SweetAlert2 glass theme ──────────────────────────────── */
-.swal2-container { backdrop-filter: blur(6px) !important; -webkit-backdrop-filter: blur(6px) !important; }
+/* ── SweetAlert2 ────────────────────────────────────────────── */
 .swal2-popup {
   font-family: "Inter", ui-sans-serif, system-ui, sans-serif !important;
-  background: rgba(255,255,255,0.88) !important;
-  border: 1px solid rgba(255,255,255,0.72) !important;
-  box-shadow: 0 24px 64px rgba(24,16,48,0.18) !important;
-  backdrop-filter: blur(28px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
-  border-radius: 1.25rem !important;
-  padding: 2rem !important;
+  background: var(--surface) !important; color: var(--ink) !important;
+  border: 1px solid var(--line) !important; box-shadow: var(--shadow-lg) !important;
+  border-radius: .75rem !important; padding: 1.5rem !important;
 }
-html.dark .swal2-popup {
-  background: rgba(17,16,28,0.90) !important;
-  border-color: rgba(255,255,255,0.1) !important;
-  box-shadow: 0 24px 64px rgba(0,0,0,0.6) !important;
+.swal2-title { font-size: 1.05rem !important; font-weight: 600 !important; color: var(--ink) !important; padding: 0 !important; }
+.swal2-html-container { font-size: 0.875rem !important; color: var(--muted) !important; margin: 0.5rem 0 0 !important; line-height: 1.5 !important; }
+.swal2-actions { gap: 0.5rem !important; margin-top: 1.25rem !important; padding: 0 !important; }
+.swal2-confirm.swal2-styled, .swal2-cancel.swal2-styled {
+  margin: 0 !important; border-radius: .5rem !important; padding: 0.5rem 1.25rem !important;
+  font-size: 0.875rem !important; font-weight: 600 !important; box-shadow: none !important;
 }
-.swal2-title {
-  font-size: 1.1rem !important; font-weight: 700 !important;
-  color: #111827 !important; letter-spacing: -0.01em !important;
-  padding: 0 0 0.125rem !important;
-}
-html.dark .swal2-title { color: #f9fafb !important; }
-.swal2-html-container {
-  font-size: 0.875rem !important; color: #6b7280 !important;
-  margin: 0.25rem 0 0 !important; line-height: 1.5 !important;
-}
-html.dark .swal2-html-container { color: #9ca3af !important; }
-.swal2-actions { gap: 0.5rem !important; margin-top: 1.5rem !important; padding: 0 !important; }
-.swal2-confirm.swal2-styled {
-  background-image: linear-gradient(135deg,#f472b6 0%,#db2777 55%,#be185d 100%) !important;
-  background-color: transparent !important;
-  box-shadow: 0 8px 20px -6px rgba(219,39,119,0.55) !important;
-  border-radius: 0.75rem !important; padding: 0.5rem 1.25rem !important;
-  font-size: 0.875rem !important; font-weight: 600 !important;
-  border: none !important; transition: filter .15s ease, box-shadow .15s ease !important;
-}
-.swal2-confirm.swal2-styled:hover { filter: brightness(1.07) !important; box-shadow: 0 10px 24px -6px rgba(219,39,119,0.65) !important; }
-.swal2-cancel.swal2-styled {
-  background: rgba(255,255,255,0.65) !important;
-  border: 1px solid rgba(17,24,39,0.12) !important;
-  color: #374151 !important; border-radius: 0.75rem !important;
-  padding: 0.5rem 1.25rem !important; font-size: 0.875rem !important;
-  font-weight: 600 !important; transition: background .15s ease !important;
-}
-.swal2-cancel.swal2-styled:hover { background: rgba(255,255,255,0.88) !important; }
-html.dark .swal2-cancel.swal2-styled {
-  background: rgba(255,255,255,0.07) !important;
-  border-color: rgba(255,255,255,0.12) !important; color: #e5e7eb !important;
-}
-html.dark .swal2-cancel.swal2-styled:hover { background: rgba(255,255,255,0.13) !important; }
-.swal2-icon { width: 3.5rem !important; height: 3.5rem !important; margin: 0 auto 1rem !important; }
-.swal2-icon .swal2-icon-content { font-size: 2rem !important; }
+.swal2-confirm.swal2-styled { background: var(--accent) !important; color: #fff !important; }
+.swal2-cancel.swal2-styled { background: var(--surface) !important; color: var(--ink) !important; border: 1px solid var(--line-strong) !important; }
+.swal2-icon { width: 3rem !important; height: 3rem !important; margin: 0 auto .75rem !important; }
+.swal2-icon .swal2-icon-content { font-size: 1.75rem !important; }
 .swal2-icon.swal2-warning { border-color: #f59e0b !important; color: #f59e0b !important; }
 
 /* ── Theme toggle icons ─────────────────────────────────────── */
-.theme-icon-eink-indicator { display: none; }
-.theme-icon-sun             { display: none; }
-.dark .theme-icon-moon             { display: none; }
-.dark .theme-icon-eink-indicator   { display: block; }
-.dark .theme-icon-sun              { display: none; }
-.eink .theme-icon-moon             { display: none; }
-.eink .theme-icon-eink-indicator   { display: none; }
-.eink .theme-icon-sun              { display: block; }
+.theme-icon-eink-indicator, .theme-icon-sun { display: none; }
+.dark .theme-icon-moon { display: none; }
+.dark .theme-icon-eink-indicator { display: block; }
+.eink .theme-icon-moon { display: none; }
+.eink .theme-icon-sun { display: block; }
 
-/* ── E-ink theme ────────────────────────────────────────────── */
-.eink .app-bg {
-  background-color: #ffffff;
-  background-image: none;
+@media (prefers-reduced-motion: reduce) {
+  .collapse-panel-icon, .deck-tile, .fact-card-inner, .pie-slice { transition: none; }
 }
-.eink .glass {
-  background: #ffffff;
-  border: 1px solid #1a1a1a;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-.eink .glass-strong {
-  background: #ffffff;
-  border: 1px solid #1a1a1a;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-.eink .glass-nav {
-  background: #f4f4f4;
-  border-color: #1a1a1a;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-.eink .glass-input {
-  background: #ffffff;
-  border: 1px solid #1a1a1a;
-  color: #000000;
-}
-.eink .glass-input::placeholder { color: #777777; }
-.eink input.glass-input:focus,
-.eink select.glass-input:focus,
-.eink textarea.glass-input:focus {
-  border-color: #000000;
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.15);
-}
-.eink .btn-primary {
-  background-image: none;
-  background-color: #000000;
-  color: #ffffff;
-  box-shadow: none;
-}
-.eink .btn-primary:hover  { filter: none; transform: none; box-shadow: none; background-color: #222222; }
-.eink .btn-primary:active { transform: none; filter: none; }
-.eink .btn-ghost {
-  background: #ffffff;
-  border: 1px solid #1a1a1a;
-  color: #000000;
-}
-.eink .btn-ghost:hover { background: #f0f0f0; transform: none; }
-.eink .lift:hover { transform: none; box-shadow: none; }
-.eink .swipe-btn-del   { background: #333333; }
-.eink .swipe-btn-reset { background: #666666; }
-.eink .audio-chip {
-  color: #000000;
-  background:
-    radial-gradient(closest-side, #ffffff 74%, transparent 75% 100%),
-    conic-gradient(#000000 var(--p), #cccccc var(--p));
-}
-.eink .audio-pill {
-  color: #000000;
-  background-image: linear-gradient(90deg, rgba(0,0,0,0.12) var(--p), rgba(0,0,0,0.04) var(--p));
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.45);
-}
-.eink .audio-pill:hover { transform: none; box-shadow: inset 0 0 0 1.5px #000000; }
-.eink .review-player {
-  background: #ffffff;
-  border: 1px solid #1a1a1a;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-.eink .review-player.playing { box-shadow: none; }
+
+/* ── E-ink: what the tokens alone can't express ─────────────── */
+.eink .btn-primary:hover { background: #222; }
+.eink .swipe-btn-del { background: #333; }
+.eink .swipe-btn-reset { background: #666; }
+.eink .audio-chip { color: #000; background: radial-gradient(closest-side, #fff 74%, transparent 75% 100%), conic-gradient(#000 var(--p), #ccc var(--p)); }
+.eink .audio-pill { color: #000; background-image: linear-gradient(90deg, rgba(0,0,0,0.12) var(--p), rgba(0,0,0,0.04) var(--p)); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.45); }
+.eink .audio-pill:hover { transform: none; box-shadow: inset 0 0 0 1.5px #000; }
 .eink .review-player.playing .rp-btn::after { animation: none; opacity: 0; }
-.eink .rp-btn {
-  background-image: none;
-  background-color: #000000;
-  box-shadow: none;
-}
 .eink .rp-btn:hover { transform: none; }
 .eink .rp-track { background: #e0e0e0; }
-.eink .rp-fill  { background: #000000; box-shadow: none; }
-.eink .rp-time  { color: #555555; }
-.eink .rp-eq    { color: #000000; }
-.eink aside .nav-link.nav-active {
-  background-image: none;
-  background-color: #e8e8e8;
-  color: #000000;
-  box-shadow: inset 0 0 0 1px #1a1a1a;
-  font-weight: 600;
-}
-.eink nav .nav-link.nav-active { color: #000000; font-weight: 600; }
-.eink .nav-icon { filter: grayscale(1); }
-.eink .nav-link.nav-active .nav-icon { filter: none; transform: none; }
-.eink .text-gradient {
-  background: none;
-  -webkit-background-clip: unset;
-  background-clip: unset;
-  color: #000000;
-}
-.eink .bg-clip-text {
-  -webkit-background-clip: unset !important;
-  background-clip: unset !important;
-  background-image: none !important;
-}
-.eink .text-transparent { color: #000000 !important; }
-.eink * { scrollbar-color: rgba(0,0,0,0.35) transparent; }
-.eink ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.25); }
-.eink ::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.5); }
-.eink .swal2-container { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-.eink .swal2-popup {
-  background: #ffffff !important;
-  border: 1px solid #1a1a1a !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-.eink .swal2-title { color: #000000 !important; }
-.eink .swal2-html-container { color: #555555 !important; }
-.eink .swal2-confirm.swal2-styled {
-  background-image: none !important;
-  background-color: #000000 !important;
-  box-shadow: none !important;
-}
-.eink .swal2-confirm.swal2-styled:hover { filter: none !important; background-color: #222222 !important; box-shadow: none !important; }
-.eink .swal2-cancel.swal2-styled {
-  background: #ffffff !important;
-  border: 1px solid #1a1a1a !important;
-  color: #000000 !important;
-}
-.eink .swal2-cancel.swal2-styled:hover { background: #f0f0f0 !important; }
-.eink .swal2-icon.swal2-warning { border-color: #555555 !important; color: #555555 !important; }
-
-/* ── E-ink: review UI ──────────────────────────────────────── */
-.eink #tap-to-reveal-btn {
-  background: transparent !important;
-  color: #1a1a1a !important;
-  border: 1.5px solid #1a1a1a !important;
-  box-shadow: none !important;
-}
-.eink #tap-to-reveal-btn:hover { background: rgba(0,0,0,0.05) !important; }
-.eink #grade-buttons button {
-  background: transparent !important;
-  background-color: transparent !important;
-  border: 1.5px solid #1a1a1a !important;
-  color: #1a1a1a !important;
-  box-shadow: none !important;
-}
-.eink #grade-buttons button:hover { background: rgba(0,0,0,0.05) !important; }
-.eink #show-question-btn {
-  background-color: #000000;
-  color: #ffffff;
-  border: 1px solid #000000;
-  padding: 0.4rem 0.75rem;
-  border-radius: 0.5rem;
-  margin-top: 0.75rem;
-}
-.eink #show-question-btn:hover { background-color: #222222; color: #ffffff; }
-.eink .deck-badge {
-  background-color: transparent !important;
-  color: #1a1a1a !important;
-  box-shadow: inset 0 0 0 1px #1a1a1a !important;
-}
-.eink .due-badge {
-  background: transparent !important;
-  color: #1a1a1a !important;
-  --tw-ring-color: rgba(0, 0, 0, 0.35) !important;
-}
-.eink #drag-label-again span,
-.eink #drag-label-good span,
-.eink #drag-label-up span,
-.eink #drag-label-dn span {
-  border-color: #1a1a1a !important;
-  color: #1a1a1a !important;
-}
-
-/* ── E-ink: no background images ───────────────────────────── */
-.eink .fact-face-bg,
-.eink img.blur-xl,
-.eink img.blur-3xl,
-.eink .deck-face > img.absolute,
-.eink .deck-face > span.absolute,
-.eink #card-front div.pointer-events-none.absolute,
-.eink #card-back div.pointer-events-none.absolute { display: none !important; }
-/* Fix deck card text that is white-on-image in normal mode */
-.eink .deck-face .text-white,
-.eink .deck-face [class*="text-white"] { color: #1a1a1a !important; }
-
-/* ── E-ink: heatmap & forecast ──────────────────────────────── */
+.eink .rp-fill { background: #000; box-shadow: none; }
+.eink .rp-time { color: #555; }
+.eink .rp-eq { color: #000; }
+.eink .grade-btn { --grade: #000 !important; }
+.eink .deck-badge, .eink .due-badge { background: transparent !important; color: #000 !important; box-shadow: inset 0 0 0 1px #000 !important; }
+.eink #drag-label-again span, .eink #drag-label-good span,
+.eink #drag-label-up span, .eink #drag-label-dn span { border-color: #000 !important; color: #000 !important; }
+.eink .fact-face-bg, .eink img.blur-xl, .eink img.blur-3xl, .eink .face-scrim { display: none !important; }
 .eink .heat-l0 { background: rgba(0,0,0,0.05) !important; }
 .eink .heat-l1 { background: rgba(0,0,0,0.20) !important; }
 .eink .heat-l2 { background: rgba(0,0,0,0.38) !important; }
 .eink .heat-l3 { background: rgba(0,0,0,0.58) !important; }
 .eink .heat-l4 { background: rgba(0,0,0,0.78) !important; }
-.eink .heat-today { box-shadow: 0 0 0 2px #000000 !important; }
-.eink .bg-gradient-to-t {
-  background-image: linear-gradient(to top, #555555, #888888) !important;
-}
-
-/* ── E-ink: dashboard group pie charts ───────────────────────── */
-/* Slice/dot colors are set server-side (SVG stroke attrs, inline dot
-   backgrounds), so (like .nav-icon) desaturate them with a filter rather
-   than trying to override every possible color. A thin ring keeps the
-   donut legible against the flat white .eink card once box-shadow/blur
-   are stripped. */
-.eink .group-pie { filter: grayscale(1) contrast(1.4); }
-.eink .pie-chart { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35); }
-.eink .pie-dot { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45); }
-.eink .pie-toggle-btn {
-  color: #1a1a1a !important;
-  border: 1px solid #1a1a1a;
-}
-.eink .pie-toggle-btn:hover { background: rgba(0, 0, 0, 0.05) !important; }
-
-/* ── E-ink: deck cards ──────────────────────────────────────── */
-.eink .deck-face {
-  background: transparent !important;
-  border: 1.5px solid #1a1a1a;
-  box-shadow: none;
-}
-.eink .deck-layer {
-  background-color: transparent !important;
-  border-color: #1a1a1a !important;
-  opacity: 0.45;
-  transform: none !important;
-  transition: none !important;
-}
-.eink .deck-stack:hover .deck-layer-a,
-.eink .deck-stack:hover .deck-layer-b { transform: none !important; }
-.eink .deck-title { text-shadow: none !important; }
-
-/* ── E-ink: fact/card tiles ─────────────────────────────────── */
-.eink .fact-face {
-  background: transparent !important;
-  border: 1.5px solid #1a1a1a !important;
-  box-shadow: none !important;
-}
-.eink .fact-card:hover { transform: none; }
-.eink .fact-card:focus-visible { outline-color: #000000; }
-.eink .fact-pip i          { background: #1a1a1a; }
-.eink .fact-pip i.unseen   { background: #aaaaaa; }
-.eink .fact-pip i.learning { background: #555555; }
-/* status badges on card back: monochrome */
-.eink .fact-face-back .rounded-full {
-  background: transparent !important;
-  color: #333333 !important;
-  --tw-ring-color: rgba(0, 0, 0, 0.3) !important;
-}
+.eink .group-pie, .eink .forecast-bars { filter: grayscale(1) contrast(1.4); }
+.eink .fact-pip i { background: #1a1a1a; }
+.eink .fact-pip i.unseen { background: #aaa; }
+.eink .fact-pip i.learning { background: #555; }
+.eink .fact-face-back .rounded-full { background: transparent !important; color: #333 !important; }
+.eink svg[fill="#F09C9D"] { fill: #000; }

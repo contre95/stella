@@ -1,18 +1,18 @@
 <div id="contenido">
   <div class="mb-6">
-    <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">API Tokens</h1>
-    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+    <h1 class="page-title">API Tokens</h1>
+    <p class="page-sub">
       Tokens for MCP clients and stella-x4 devices. Each one can do only what you allow, and is shown only once when created.
     </p>
   </div>
 
   {{if .NewToken}}
-  <div class="glass mb-6 rounded-2xl border border-green-400/40 bg-green-50/60 p-5 dark:bg-green-900/20">
+  <div class="mb-6 rounded-xl border border-green-500/40 bg-green-500/10 p-5">
     <p class="mb-2 text-sm font-semibold text-green-800 dark:text-green-300">New token created — copy it now, it won't be shown again.</p>
     <div class="flex items-center gap-2">
       <code
         id="new-token-value"
-        class="flex-1 break-all rounded-xl bg-white/70 px-3 py-2 font-mono text-xs text-gray-800 dark:bg-white/10 dark:text-gray-100"
+        class="flex-1 break-all rounded-xl surface px-3 py-2 font-mono text-xs"
       >{{.NewToken}}</code>
       <button
         type="button"
@@ -31,16 +31,16 @@
     hx-post="/settings/tokens"
     hx-target="#contenido" hx-sync="#contenido:replace"
     hx-swap="outerHTML"
-    class="glass mb-6 rounded-2xl p-5 sm:p-6"
+    class="surface mb-6 rounded-xl p-5 sm:p-6"
   >
-    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Create new token</h2>
+    <h2 class="section-title mb-4">Create new token</h2>
     <input
       name="name"
       value="{{.Name}}"
       required
       maxlength="100"
       placeholder="Token name (e.g. Claude Desktop)"
-      class="glass-input w-full rounded-xl px-3 py-2 text-sm"
+      class="input w-full rounded-xl px-3 py-2 text-sm"
     />
     {{with .Form.Errors.name}}<p class="mt-1 text-xs text-red-500">{{.}}</p>{{end}}
     {{template "tokenFields" .Form}}
@@ -49,11 +49,11 @@
 
   <!-- Token list -->
   {{if .Tokens}}
-  <div class="glass rounded-2xl p-5 sm:p-6">
-    <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Your tokens</h2>
-    <ul class="space-y-2">
+  <div class="surface rounded-xl p-5 sm:p-6">
+    <h2 class="section-title mb-4">Your tokens</h2>
+    <ul>
       {{range .Tokens}}
-      <li class="rounded-xl px-3 py-2.5 hover:bg-white/40 dark:hover:bg-white/5">
+      <li class="border-t px-1 py-3 first:border-t-0" style="border-color: var(--line)">
         <div class="flex items-center justify-between gap-4">
           <div class="min-w-0">
             <span class="block text-sm font-medium text-gray-800 dark:text-gray-100">{{.Name}}
@@ -86,7 +86,7 @@
     </ul>
   </div>
   {{else}}
-  <div class="glass rounded-2xl p-8 text-center text-sm text-gray-400 dark:text-gray-500">
+  <div class="empty">
     No tokens yet. Create one above to connect an MCP client or a stella-x4 device.
   </div>
   {{end}}
@@ -107,7 +107,7 @@
 </fieldset>
 <div class="mt-4 flex flex-wrap items-center gap-3 text-sm text-gray-700 dark:text-gray-200">
   <label class="flex items-center gap-2">Expires on
-    <input type="date" name="expires" value="{{.Expires}}" class="glass-input rounded-xl px-3 py-1.5 text-sm" />
+    <input type="date" name="expires" value="{{.Expires}}" class="input rounded-xl px-3 py-1.5 text-sm" />
   </label>
   <label class="flex items-center gap-2">
     <input type="checkbox" name="never" {{if .Never}}checked{{end}} /> Never expires
