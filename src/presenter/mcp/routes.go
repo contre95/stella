@@ -21,29 +21,28 @@ type HTTPRegistrar struct {
 }
 
 // NewHTTPRegistrar builds an HTTPRegistrar that authenticates each request via
-// authSvc and dispatches MCP tool calls as the token-owning user.
+// authSvc and dispatches MCP tool calls as the token-owning user, limited to
+// the token's scopes. The transport is stateless so that every request is
+// served according to the token it carries, never an earlier session's.
 func NewHTTPRegistrar(name, version string, cardsService *cards.Service, authSvc *auth.Service) *HTTPRegistrar {
 	var mu sync.Mutex
-	servers := make(map[string]*mcpsdk.Server)
-
-	getOrCreate := func(userID string) *mcpsdk.Server {
-		mu.Lock()
-		defer mu.Unlock()
-		if srv, ok := servers[userID]; ok {
-			return srv
-		}
-		srv := cards.NewMCPServer(name, version, cardsService, userID)
-		servers[userID] = srv
-		return srv
-	}
+	servers := make(map[string]*mcpsdk.Server) // keyed by user ID and scopes
 
 	mcpHandler := mcpsdk.NewStreamableHTTPHandler(func(r *http.Request) *mcpsdk.Server {
-		userID := auth.MCPUserIDFromContext(r.Context())
+		userID, scopes := auth.MCPIdentityFromContext(r.Context())
 		if userID == "" {
 			return nil
 		}
-		return getOrCreate(userID)
-	}, nil)
+		key := userID + " " + scopes.String()
+		mu.Lock()
+		defer mu.Unlock()
+		srv, ok := servers[key]
+		if !ok {
+			srv = cards.NewMCPServer(name, version, cardsService, userID, scopes)
+			servers[key] = srv
+		}
+		return srv
+	}, &mcpsdk.StreamableHTTPOptions{Stateless: true})
 
 	handler := authSvc.MCPBearerMiddleware(http.StripPrefix("/mcp", mcpHandler))
 	return &HTTPRegistrar{handler: handler}

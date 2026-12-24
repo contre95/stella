@@ -44,8 +44,7 @@ type Auth struct {
 	// <publicURL>/auth/client-metadata.json allowlisted, since CIMD's
 	// client_id is the metadata document's URL, making each entry a distinct
 	// client identity to the provider. Incoming requests are matched against
-	// this list by Host header, so the login flow and the OAuth AS surface for
-	// MCP clients (issuer, discovery, etc.) both mirror whichever domain the
+	// this list by Host header, so the login flow mirrors whichever domain the
 	// request actually came in on; an unrecognized Host falls back to the
 	// first entry.
 	PublicURLs []string `yaml:"publicURLs"`
@@ -119,11 +118,6 @@ type Server struct {
 // MCP holds the Model Context Protocol server settings.
 type MCP struct {
 	Enabled bool `yaml:"enabled"`
-	// RefreshTokenDays is how long an OAuth refresh token issued to an MCP
-	// client (multi-user mode only) stays valid before the client must send
-	// the user through the consent screen again. 0 or unset falls back to a
-	// 30-day default.
-	RefreshTokenDays int `yaml:"refreshTokenDays"`
 }
 
 // Logger holds logging settings.

@@ -37,7 +37,7 @@ func (s *Service) Middleware() fiber.Handler {
 		}
 	}
 	return func(c *fiber.Ctx) error {
-		// /mcp and /api/x4 use bearer token auth (MCPBearerMiddleware and
+		// /mcp and /api/x4 use API token auth (MCPBearerMiddleware and
 		// devicesync's bearerAuth); skip the session check.
 		if strings.HasPrefix(c.Path(), "/mcp") || strings.HasPrefix(c.Path(), "/api/x4") {
 			return c.Next()

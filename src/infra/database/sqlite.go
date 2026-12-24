@@ -70,42 +70,15 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 
 CREATE TABLE IF NOT EXISTS api_tokens (
-	token_hash TEXT PRIMARY KEY,
+	id         TEXT PRIMARY KEY,
 	user_id    TEXT NOT NULL,
 	name       TEXT NOT NULL,
+	token_hash TEXT NOT NULL UNIQUE,
+	suffix     TEXT NOT NULL,
+	scopes     TEXT NOT NULL,
 	created    INTEGER NOT NULL,
-	FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
-
-CREATE TABLE IF NOT EXISTS oauth_clients (
-	client_id     TEXT PRIMARY KEY,
-	client_name   TEXT NOT NULL DEFAULT '',
-	redirect_uris TEXT NOT NULL,
-	created       INTEGER NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS oauth_codes (
-	code_hash      TEXT PRIMARY KEY,
-	client_id      TEXT NOT NULL,
-	user_id        TEXT NOT NULL,
-	redirect_uri   TEXT NOT NULL,
-	code_challenge TEXT NOT NULL,
-	scope          TEXT NOT NULL DEFAULT '',
-	expires        INTEGER NOT NULL,
-	FOREIGN KEY (client_id) REFERENCES oauth_clients(client_id) ON DELETE CASCADE,
-	FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
-
-CREATE TABLE IF NOT EXISTS oauth_tokens (
-	access_token_hash  TEXT PRIMARY KEY,
-	refresh_token_hash TEXT UNIQUE,
-	client_id          TEXT NOT NULL,
-	user_id            TEXT NOT NULL,
-	scope              TEXT NOT NULL DEFAULT '',
-	access_expires     INTEGER NOT NULL,
-	refresh_expires    INTEGER NOT NULL,
-	created            INTEGER NOT NULL,
-	FOREIGN KEY (client_id) REFERENCES oauth_clients(client_id) ON DELETE CASCADE,
+	expires    INTEGER NOT NULL DEFAULT 0, -- 0 = never
+	last_used  INTEGER NOT NULL DEFAULT 0, -- 0 = never
 	FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 

@@ -18,9 +18,7 @@ auth:
   # External base URL(s) this Stella instance is reachable at — usually just
   # one, but list more (e.g. a LAN address and a public domain) if you reach
   # it multiple ways. Register <publicURL>/auth/callback as a redirect URI at
-  # the OIDC provider for each one. Also used as Stella's own OAuth issuer
-  # identity for MCP clients (Stella is its own Authorization Server for
-  # /mcp, layered on top of this OIDC login) — requests are matched to one of
+  # the OIDC provider for each one. Requests are matched to one of
   # these by Host header, falling back to the first entry.
   publicURLs: []
   # publicURLs:
@@ -44,10 +42,6 @@ auth:
 mcp:
   # Enable the MCP endpoint at /mcp (StreamableHTTP transport).
   enabled: false
-  # How many days an OAuth refresh token issued to an MCP client stays valid
-  # (multi-user mode only) before the client must reconnect through the
-  # consent screen. 0 or unset = 30.
-  refreshTokenDays: 30
 logger:
   level: info   # debug | info | warn | error
   format: ""    # logfmt (default) | text | json
