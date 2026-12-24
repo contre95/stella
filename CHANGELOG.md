@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.2.0](https://github.com/contre95/stella/compare/v0.1.0...v0.2.0) (2026-12-24)
+
+
+### ⚠ BREAKING CHANGES
+
+* /mcp and device sync require new scoped tokens, including in single-user mode. OAuth sign-in is removed. Drop the api_tokens table before upgrading.
+
+### ✨ Features
+
+* **auth:** replace OAuth server with scoped API tokens ([9a9bcf6](https://github.com/contre95/stella/commit/9a9bcf61ed0c639a9b1446c46a3e4fd4127e7cf3))
+* **mcp:** enforce token scopes on tool registration and sync API ([6439887](https://github.com/contre95/stella/commit/64398872aca22f4dea57d2cb228ef60352351964))
+* pick which decks sync to devices ([0d55a01](https://github.com/contre95/stella/commit/0d55a014d1e909237c4bff804eef8315a0d19d17))
+* replace the MCP OAuth server with scoped API tokens ([a8eeb94](https://github.com/contre95/stella/commit/a8eeb9423837f21f45b490f736b293f3e9c8c266))
+
+
+### 🐛 Bug Fixes
+
+* **ui:** Re-style UI ([25af727](https://github.com/contre95/stella/commit/25af72754c834b69888f9d97edbf31bc72f87851))
+
 ## [0.1.0](https://github.com/contre95/stella/compare/v0.0.2...v0.1.0) (2026-11-09)
 
 
