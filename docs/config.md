@@ -33,7 +33,6 @@ auth:
 mcp:
   # Enable the MCP endpoint at /mcp (StreamableHTTP transport).
   enabled: false
-  refreshTokenDays: 30
 logger:
   level: info   # debug | info | warn | error
   format: ""    # logfmt (default) | text | json

@@ -11,8 +11,8 @@ Stella runs in one of two modes, controlled by `auth.enabled`.
 ## Single user
 
 `auth.enabled: false` (the default). There is no login, and all data belongs to one built-in
-local account. The `/mcp` endpoint (when enabled) has no auth either, so put it behind a
-trusted network (Tailscale, localhost, VPN) if you expose it.
+local account. Anyone who can reach the web UI can use it and create tokens, so put it
+behind a trusted network (Tailscale, localhost, VPN) if you expose it.
 
 This is meant for the lone self-hoster who is the only user of their services.
 
@@ -49,6 +49,7 @@ auth:
 
 ## Tokens
 
-`/settings/tokens` creates bearer tokens for [MCP clients](mcp.md) and
-[sync devices](device-sync.md), and lists the OAuth apps connected to your account so you
-can revoke them. A token is shown only once, when it is created.
+`/settings/tokens` creates API tokens for [MCP clients](mcp.md) and
+[sync devices](device-sync.md). Each token has a name, a set of [scopes](mcp.md#scopes) and an
+optional expiry (90 days by default). The token is shown only once, when it is created;
+Stella stores only its hash. You can later change its scopes and expiry, or revoke it.

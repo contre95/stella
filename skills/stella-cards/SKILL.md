@@ -102,4 +102,4 @@ caller's). Images: jpg/png/gif/webp. Audio: mp3/ogg/wav/m4a/webm/aac/flac. On
 - `reverse: true` only produces a back → front card when `back` is non-empty.
 - For importing several cards into one deck, prefer one `create_cards` call over repeated `create_card` calls.
 - Groups are one-per-deck (exclusive categorization); tags are many-per-deck (cross-cutting labels). Reach for whichever matches the categorization you actually want.
-- The MCP connection has no per-call auth beyond the connection itself — every call acts as the single account the server is bound to.
+- The MCP connection uses an API token: every call acts as the token owner's account, and only the tools covered by the token's scopes are listed. If one is missing, ask the user to grant the scope in `/settings/tokens`.

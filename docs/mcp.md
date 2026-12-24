@@ -20,34 +20,33 @@ web UI.
 
 ## Authentication
 
-In [single-user mode](auth.md#single-user) `/mcp` has no auth at all: keep it on a trusted
-network.
-
-In [multi-user mode](auth.md#multi-user) it accepts two kinds of credential:
-
-- **A bearer token** from `/settings/tokens`. Put it in the MCP client's config as
-  `Authorization: Bearer <token>`.
-- **OAuth.** Stella acts as its own OAuth Authorization Server for MCP clients (dynamic
-  client registration, PKCE, a consent screen), on top of the OIDC login. Point an
-  OAuth-capable client (Claude Desktop, Claude Code, Claude.ai custom connectors, ...) at
-  `<publicURL>/mcp` and it discovers the flow by itself. Connected apps can be revoked from
-  `/settings/tokens`. Refresh tokens stay valid for `mcp.refreshTokenDays` days (30 by
-  default), after which the client goes through the consent screen again.
-
-For example, with Claude Code:
+`/mcp` always needs an API token, in single-user and multi-user mode alike. Create one in
+`/settings/tokens` and send it as `Authorization: Bearer <token>`. For example, with Claude
+Code:
 
 ```bash
-claude mcp add --transport http stella https://stella.example.com/mcp
+claude mcp add --transport http stella https://stella.example.com/mcp \
+  --header "Authorization: Bearer <token>"
 ```
 
-## Tools
+Stella is not an OAuth server, so clients that only support OAuth sign-in can't connect.
 
-| Area | Tools |
+## Scopes
+
+A token can do only what its scopes allow. No scope implies another, and the client is
+offered only the tools its token covers.
+
+| Scope | Tools |
 | --- | --- |
-| Decks | `create_deck`, `list_decks`, `rename_deck`, `delete_deck`, `set_deck_group`, `set_deck_reverse` |
-| Groups | `create_group`, `list_groups`, `rename_group`, `delete_group` |
-| Tags | `create_tag`, `list_tags`, `rename_tag`, `delete_tag`, `tag_deck`, `untag_deck` |
-| Cards | `create_card`, `create_cards`, `edit_card`, `move_card`, `delete_card`, `list_recent_cards`, `get_card_image` |
+| `cards:read` | `list_recent_cards`, `get_card_image` |
+| `cards:write` | `create_card`, `create_cards`, `edit_card`, `move_card`, `set_deck_reverse` |
+| `cards:delete` | `delete_card` |
+| `decks:read` | `list_decks`, `list_groups`, `list_tags` |
+| `decks:write` | `create_deck`, `rename_deck`, `set_deck_group`, `create_group`, `rename_group`, `create_tag`, `rename_tag`, `tag_deck`, `untag_deck` |
+| `decks:delete` | `delete_deck`, `delete_group`, `delete_tag` |
+| `sync` | none: it covers the [device sync](device-sync.md) API |
+
+## Tools
 
 Media fields on `create_card` and `edit_card` take http(s) URLs only; Stella downloads the
 files into its own media store.
